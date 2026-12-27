@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="azul">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'none'; base-uri 'self'; form-action 'none';"
+  />
+  <title>SZpapers — Personalização local para Windows 10 e 11</title>
+  <meta
+    name="description"
+    content="SZpapers é um aplicativo local para Windows 10 e 11 com wallpapers, melhoria de resolução em GPU, widgets transparentes, cursores minimalistas, login seguro e controle da barra de tarefas."
+  />
+  <link rel="icon" type="image/svg+xml" href="assets/szpapers_logo.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="#topo" class="brand" aria-label="SZpapers início">
+        <img src="assets/szpapers_logo.svg" alt="" width="24" height="24" />
+        <span>SZpapers</span>
+      </a>
+
+      <nav class="site-nav" aria-label="Navegação principal">
+        <a href="#telas">O aplicativo</a>
+        <a href="#simulador">Testar ao vivo</a>
+        <a href="#sobre">Sobre</a>
+      </nav>
+
+      <div class="header-right">
+        <a href="https://github.com/Szw087/Szpapers/releases/download/v1.0.0/SZpapers-Setup-1.0.0.exe" class="btn btn-primary btn-sm">Baixar .exe</a>
+        <button type="button" class="menu-toggle" id="menuToggle" aria-label="Abrir menu" aria-expanded="false">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+            <line x1="4" y1="8" x2="20" y2="8"></line>
+            <line x1="4" y1="16" x2="20" y2="16"></line>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="mobile-drawer" id="mobileDrawer" hidden>
+      <a href="#telas">O aplicativo</a>
+      <a href="#simulador">Testar ao vivo</a>
+      <a href="#sobre">Sobre</a>
+      <a href="https://github.com/Szw087/Szpapers/releases/download/v1.0.0/SZpapers-Setup-1.0.0.exe">Baixar .exe</a>
+    </div>
+  </header>
+
+  <main id="topo">
+    <!-- HERO: Generous negative space, single focal visual -->
+    <section class="hero">
+      <div class="container hero-inner">
+        <p class="eyebrow">Windows 10 e 11 · 100% local</p>
+        <h1>Seu desktop Windows,<br />limpo e do seu jeito</h1>
+        <p class="hero-sub">
+          Wallpapers locais, melhoria de resolução em GPU, widgets transparentes, cursores minimalistas e acesso protegido por login em um único aplicativo leve.
+        </p>
+        <div class="hero-actions">
+          <a href="https://github.com/Szw087/Szpapers/releases/download/v1.0.0/SZpapers-Setup-1.0.0.exe" class="btn btn-primary">Baixar para Windows (.exe)</a>
+          <a href="#simulador" class="text-link">Testar ao vivo →</a>
+        </div>
+        <p class="hero-dl-meta mono">v1.0.0 · 43,9 MB · Windows 10 e 11 (64-bit) · Instalação direta</p>
+
+        <figure class="hero-frame">
+          <img
+            src="assets/screen_home.webp"
+            alt="Interface principal do SZpapers"
+            width="1280"
+            height="760"
+            loading="eager"
+          />
+        </figure>
+      </div>
+    </section>
+
+    <!-- SECTION 2: Clean Interactive App Tour (All 11 real screens, zero nested boxes) -->
+    <section class="section" id="telas">
+      <div class="container">
+        <div class="section-head">
+          <h2>O aplicativo inteiro</h2>
+          <p>Clique em qualquer tela para explorar o SZpapers por dentro.</p>
+        </div>
+
+        <div class="tour-tabs" id="tourTabs" role="tablist" aria-label="Telas reais do SZpapers">
+          <button type="button" class="tour-tab is-active" role="tab" aria-selected="true" data-tour="home">Início</button>
+          <button type="button" class="tour-tab" role="tab" aria-selected="false" data-tour="explore">Explorar</button>
+          <button type="button" class="tour-tab" role="tab" aria-selected="false" data-tour="library">Downloads</button>
+          <button type="button" class="tour-tab" role="tab" aria-selected="false" data-tour="upscale">Melhorar IA</button>
+          <button type="button" class="tour-tab" role="tab" aria-selected="false" data-tour="widgets">Widgets</button>
+          <button type="button" class="tour-tab" role="tab" aria-selected="false" data-tour="cursors">Cursores</button>
+          <button type="button" class="tour-tab" role="tab" aria-selected="false" data-tour="taskbar">Barra</button>
+          <button type="button" class="tour-tab" role="tab" aria-selected="false" data-tour="monitors">Monitores</button>
+          <button type="button" class="tour-tab" role="tab" aria-selected="false" data-tour="login">Login</button>
+          <button type="button" class="tour-tab" role="tab" aria-selected="false" data-tour="security">Segurança</button>
+          <button type="button" class="tour-tab" role="tab" aria-selected="false" data-tour="about">Sobre</button>
+        </div>
+
+        <figure class="tour-stage">
+          <img
+            id="tourImage"
+            src="assets/screen_home.webp"
+            alt="Tela Início do SZpapers"
+            width="1280"
+            height="760"
+          />
+        </figure>
+
+        <div class="tour-caption-bar">
+          <p id="tourDesc" class="tour-desc"></p>
+          <div class="tour-caption-actions">
+            <button type="button" class="quiet-btn" id="openLightboxBtn">Ampliar</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 3: Serene Interactive Sandbox (3 focused workbenches, minimal chrome) -->
+    <section class="section" id="simulador">
+      <div class="container">
+        <div class="section-head section-head-row">
+          <div>
+            <h2>Experimente agora</h2>
+            <p>Arraste os widgets, teste os cursores com seu mouse ou compare o upscale 4x real.</p>
+          </div>
+
+          <div class="lab-switcher" role="tablist" aria-label="Modos do simulador">
+            <button type="button" class="seg-btn is-active" role="tab" aria-selected="true" data-lab="desktop">Desktop</button>
+            <button type="button" class="seg-btn" role="tab" aria-selected="false" data-lab="upscale">Upscale IA</button>
+            <button type="button" class="seg-btn" role="tab" aria-selected="false" data-lab="monitors">Monitores</button>
+          </div>
+        </div>
+
+        <!-- LAB 1: Desktop (Widgets + Taskbar + Cursors) -->
+        <div class="lab-panel" id="lab-desktop" role="tabpanel">
+          <div class="desktop-stage" id="desktopStage" data-cursor="default">
+            <img
+              id="desktopBgImg"
+              class="desktop-bg"
+              src="assets/demo_wallpaper_night.webp"
+              alt="Prévia interativa de área de trabalho"
+            />
+            <div class="desktop-vignette" aria-hidden="true"></div>
+
+            <div class="widgets-canvas" id="widgetsCanvas" data-shape="minimal" data-transparent="true">
+              <div class="sim-widget is-selected" data-wkey="clock" style="left:50%; top:24%;">
+                <div class="w-clock-time mono" id="simClockTime">22:46</div>
+                <div class="w-clock-sub" id="simClockDate">Sábado, 26 de dezembro</div>
+              </div>
+
+              <div class="sim-widget" data-wkey="weather" style="left:84%; top:18%;">
+                <div class="w-row">
+                  <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z"></path>
+                  </svg>
+                  <span class="mono w-big">22°C</span>
+                </div>
+                <div class="w-muted">São Paulo · Limpo</div>
+              </div>
+
+              <div class="sim-widget" data-wkey="system" style="left:84%; top:72%;">
+                <div class="w-label">Sistema</div>
+                <div class="w-stat-line"><span>CPU</span><span class="mono" id="simCpuVal">14%</span></div>
+                <div class="w-bar"><span id="simCpuBar" style="width:14%"></span></div>
+                <div class="w-stat-line"><span>GPU</span><span class="mono" id="simGpuVal">22%</span></div>
+                <div class="w-bar"><span id="simGpuBar" style="width:22%"></span></div>
+              </div>
+
+              <div class="sim-widget" data-wkey="media" style="left:16%; top:74%;">
+                <div class="w-label">Tocando</div>
+                <div class="w-media-title">Midnight Drive</div>
+                <div class="w-eq" aria-hidden="true">
+                  <span></span><span></span><span></span><span></span><span></span>
+                </div>
+              </div>
+            </div>
+
+            <div class="sim-taskbar" id="simTaskbar" data-mode="transparent">
+              <div class="tb-icons">
+                <span class="tb-win" aria-hidden="true">
+                  <svg viewBox="0 0 16 16" width="13" height="13" fill="#38BDF8">
+                    <rect x="1" y="1" width="6.5" height="6.5" rx="0.8"></rect>
+                    <rect x="8.5" y="1" width="6.5" height="6.5" rx="0.8"></rect>
+                    <rect x="1" y="8.5" width="6.5" height="6.5" rx="0.8"></rect>
+                    <rect x="8.5" y="8.5" width="6.5" height="6.5" rx="0.8"></rect>
+                  </svg>
+                </span>
+                <span class="tb-app-dot" aria-hidden="true"></span>
+                <span class="tb-sz is-running" title="SZpapers">
+                  <img src="assets/szpapers_logo.svg" alt="" width="15" height="15" />
+                </span>
+              </div>
+              <div class="tb-tray mono" id="simTrayTime">22:46</div>
+            </div>
+          </div>
+
+          <!-- Clean single-surface toolbar beneath stage -->
+          <div class="sim-toolbar">
+            <div class="tb-group">
+              <span class="tb-label">Formato</span>
+              <div class="pill-row" id="widgetShapeBtns">
+                <button type="button" class="pill is-active" data-shape="minimal">Minimal</button>
+                <button type="button" class="pill" data-shape="glass">Vidro</button>
+                <button type="button" class="pill" data-shape="pill">Pílula</button>
+                <button type="button" class="pill" data-shape="hud">HUD</button>
+                <button type="button" class="pill" data-shape="circular">Circular</button>
+              </div>
+            </div>
+
+            <div class="tb-group">
+              <span class="tb-label">Barra</span>
+              <div class="pill-row" id="taskbarModeBtns">
+                <button type="button" class="pill" data-tbmode="normal">Normal</button>
+                <button type="button" class="pill is-active" data-tbmode="transparent">Transparente</button>
+                <button type="button" class="pill" data-tbmode="acrylic">Vidro</button>
+              </div>
+            </div>
+
+            <div class="tb-group">
+              <span class="tb-label">Cursor</span>
+              <div class="pill-row" id="cursorBtns">
+                <button type="button" class="pill is-active" data-cursor="default">Padrão</button>
+                <button type="button" class="pill" data-cursor="souza-minimal-white">White</button>
+                <button type="button" class="pill" data-cursor="souza-minimal-obsidian">Obsidian</button>
+                <button type="button" class="pill" data-cursor="souza-frost-glass">Frost</button>
+                <button type="button" class="pill" data-cursor="souza-arctic-trim">Arctic</button>
+              </div>
+            </div>
+
+            <div class="tb-group tb-group-end">
+              <label class="clean-check">
+                <input type="checkbox" id="toggleTransparentBg" checked />
+                <span>Fundo transparente</span>
+              </label>
+              <button type="button" class="quiet-btn" id="swapBgBtn">Trocar fundo</button>
+              <button type="button" class="quiet-btn" id="resetWidgetsBtn">Resetar</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- LAB 2: Real-ESRGAN 4x Comparator -->
+        <div class="lab-panel" id="lab-upscale" role="tabpanel" hidden>
+          <div class="compare-stage" id="compareStage">
+            <div class="compare-layer compare-after">
+              <img src="assets/upscale_after.webp" alt="Resultado após melhoria 4x com Real-ESRGAN Vulkan" draggable="false" />
+            </div>
+            <div class="compare-layer compare-before" id="compareBeforeLayer">
+              <img src="assets/upscale_before.webp" alt="Imagem original antes da IA" draggable="false" />
+            </div>
+            <span class="compare-tag tag-left">Antes · 360×202</span>
+            <span class="compare-tag tag-right">Depois · Real-ESRGAN 4x</span>
+
+            <div class="compare-divider" id="compareDivider" role="slider" tabindex="0" aria-label="Comparar antes e depois" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">
+              <div class="compare-handle">
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="9 18 3 12 9 6"></polyline>
+                  <polyline points="15 6 21 12 15 18"></polyline>
+                </svg>
+              </div>
+            </div>
+          </div>
+
+          <div class="sim-toolbar">
+            <span class="tb-note mono" id="upscaleReadout">Divisória 50% · Zoom 1x · Real-ESRGAN Vulkan</span>
+            <div class="pill-row" id="upscaleZoomBtns">
+              <button type="button" class="pill is-active" data-zoom="1">1x</button>
+              <button type="button" class="pill" data-zoom="2">2x</button>
+              <button type="button" class="pill" data-zoom="4">4x</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- LAB 3: Dual Monitors -->
+        <div class="lab-panel" id="lab-monitors" role="tabpanel" hidden>
+          <div class="monitors-stage">
+            <button type="button" class="mon-screen is-selected" id="mon1Btn" aria-label="Selecionar Monitor 1">
+              <div class="mon-canvas">
+                <img id="mon1Img" src="assets/demo_wallpaper_night.webp" alt="Monitor 1" />
+              </div>
+              <span class="mon-label mono">Monitor 1 · 1920×1080</span>
+            </button>
+
+            <button type="button" class="mon-screen" id="mon2Btn" aria-label="Selecionar Monitor 2">
+              <div class="mon-canvas">
+                <img id="mon2Img" src="assets/demo_wallpaper_dusk.webp" alt="Monitor 2" />
+              </div>
+              <span class="mon-label mono">Monitor 2 · 2560×1440</span>
+            </button>
+          </div>
+
+          <div class="sim-toolbar">
+            <div class="tb-group">
+              <span class="tb-label">Modo</span>
+              <div class="pill-row" id="monModeBtns">
+                <button type="button" class="pill is-active" data-monmode="independent">Independente</button>
+                <button type="button" class="pill" data-monmode="clone">Clonar</button>
+              </div>
+            </div>
+
+            <div class="tb-group">
+              <span class="tb-label">Encaixe</span>
+              <div class="pill-row" id="monFitBtns">
+                <button type="button" class="pill is-active" data-fit="cover">Cobrir</button>
+                <button type="button" class="pill" data-fit="contain">Ajustar</button>
+                <button type="button" class="pill" data-fit="fill">Esticar</button>
+              </div>
+            </div>
+
+            <div class="tb-group">
+              <span class="tb-label">Zoom <span class="mono" id="monZoomVal">100%</span></span>
+              <input type="range" id="monZoom" min="100" max="170" value="100" class="range-input" aria-label="Zoom do wallpaper" />
+            </div>
+
+            <div class="tb-group tb-group-end">
+              <button type="button" class="quiet-btn" id="monResetBtn">Redefinir</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Subtle theme accent strip tied to SZpapers presets -->
+        <div class="accent-strip">
+          <span>Paletas do SZpapers</span>
+          <div class="swatch-row" role="group" aria-label="Paletas de destaque">
+            <button type="button" class="swatch-btn is-active" data-preset="azul" title="Azul" aria-label="Tema Azul"><span style="--sw:#1D9BF0"></span></button>
+            <button type="button" class="swatch-btn" data-preset="vidro" title="Vidro" aria-label="Tema Vidro"><span style="--sw:#38BDF8"></span></button>
+            <button type="button" class="swatch-btn" data-preset="aurora" title="Aurora" aria-label="Tema Aurora"><span style="--sw:#10B981"></span></button>
+            <button type="button" class="swatch-btn" data-preset="neon" title="Neon" aria-label="Tema Neon"><span style="--sw:#06B6D4"></span></button>
+            <button type="button" class="swatch-btn" data-preset="mecha" title="Mecha" aria-label="Tema Mecha"><span style="--sw:#F97316"></span></button>
+            <button type="button" class="swatch-btn" data-preset="grafite" title="Grafite" aria-label="Tema Grafite"><span style="--sw:#94A3B8"></span></button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 4: Hairline typographic overview (zero boxes-inside-boxes) -->
+    <section class="section" id="sobre">
+      <div class="container">
+        <div class="section-head">
+          <h2>Pensado para o dia a dia</h2>
+        </div>
+
+        <div class="pillars-grid">
+          <div class="pillar">
+            <h3>Windows 10 e 11</h3>
+            <p>Suporte completo para Home, Pro, Enterprise, Education, LTSC e edições N, com backend FFmpeg próprio e ícone SZ nativo na barra de tarefas.</p>
+          </div>
+          <div class="pillar">
+            <h3>Login local e segurança</h3>
+            <p>Senha protegida com PBKDF2-HMAC-SHA256 (600.000 iterações), chave de recuperação offline, sessão Windows DPAPI, ACL restrita e proteção anti-SSRF.</p>
+          </div>
+          <div class="pillar">
+            <h3>Privacidade por padrão</h3>
+            <p>Tudo permanece na sua máquina em <code>%APPDATA%\MeuPaper</code>. Zero telemetria, zero rastreamento e conformidade com a LGPD.</p>
+          </div>
+          <div class="pillar">
+            <h3>Restauração imediata</h3>
+            <p>Backup automático do Registro antes de alterar cursores ou barra de tarefas, com pausa inteligente em jogos e bateria.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 5: Creator Sz & Clean Install Strip -->
+    <section class="section section-compact" id="instalar">
+      <div class="container bottom-split">
+        <div class="creator-block">
+          <img
+            class="creator-avatar"
+            src="assets/creator_sz_avatar.png"
+            alt="Avatar de Sz no Discord"
+            width="52"
+            height="52"
+          />
+          <div>
+            <div class="creator-name-row">
+              <strong>Sz</strong>
+              <span class="discord-tag">Discord</span>
+            </div>
+            <p class="creator-note">Criador independente do SZpapers.</p>
+            <div class="creator-links">
+              <button type="button" class="quiet-btn" id="copyCreatorBtn">Copiar perfil</button>
+              <a href="https://discord.com/app" target="_blank" rel="noopener noreferrer" class="quiet-btn">Abrir Discord</a>
+              <span class="copy-feedback mono" id="copyFeedback" role="status" aria-live="polite"></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="install-block">
+          <div class="install-top">
+            <span>Instalador oficial para Windows 10 e 11 (64-bit)</span>
+            <span class="mono">43,9 MB</span>
+          </div>
+          <p class="install-desc">
+            Baixe, execute o assistente e abra pelo atalho SZpapers. Não exige privilégios de administrador e cria desinstalador nativo no Windows.
+          </p>
+          <div class="install-cta-row">
+            <a href="https://github.com/Szw087/Szpapers/releases/download/v1.0.0/SZpapers-Setup-1.0.0.exe" class="btn btn-primary">Baixar SZpapers-Setup-1.0.0.exe</a>
+            <button type="button" class="quiet-btn" id="copyShaBtn" data-sha="4f2e57c49801715b205135bf953ab08459b20748ba989afe933130aff3f69b52">Copiar SHA-256</button>
+          </div>
+          <p class="sha-line mono">
+            SHA-256: 4f2e57c49801715b…30aff3f69b52 · <a href="https://github.com/Szw087/Szpapers/releases/download/v1.0.0/SHA256SUMS.txt">SHA256SUMS.txt</a>
+          </p>
+          <details class="dev-details">
+            <summary>Executar pelo código-fonte (Python 3.11+)</summary>
+            <div class="dev-code-row">
+              <pre><code id="installCmd">python -m venv .venv
+.\.venv\Scripts\pip.exe install -e .
+.\.venv\Scripts\pythonw.exe -m meupaper</code></pre>
+              <button type="button" class="quiet-btn" id="copyCmdBtn">Copiar</button>
+            </div>
+          </details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-left">
+        <img src="assets/szpapers_logo.svg" alt="" width="18" height="18" />
+        <span>SZpapers · Criado por Sz</span>
+      </div>
+
+      <div class="footer-docs" role="group" aria-label="Documentação e termos legais">
+        <button type="button" class="doc-link" data-open-doc="docs">Documentação</button>
+        <button type="button" class="doc-link" data-open-doc="terms">Termos de Uso</button>
+        <button type="button" class="doc-link" data-open-doc="privacy">Privacidade</button>
+        <button type="button" class="doc-link" data-open-doc="dmca">DMCA</button>
+        <button type="button" class="doc-link" data-open-doc="licenses">Licenças</button>
+      </div>
+    </div>
+    <div class="container">
+      <p class="footer-disclaimer">
+        Projeto independente sob licença MIT. Sem afiliação, patrocínio ou endosso de Microsoft (Windows), Discord, SouzaPaper ou marcas de terceiros.
+      </p>
+    </div>
+  </footer>
+
+  <!-- Fullscreen Lightbox for inspecting app screens -->
+  <div class="modal" id="lightbox" hidden role="dialog" aria-modal="true" aria-labelledby="lightboxTitle">
+    <div class="modal-backdrop" id="lightboxBackdrop"></div>
+    <div class="modal-dialog modal-wide">
+      <div class="modal-bar">
+        <span id="lightboxTitle">Início</span>
+        <div class="modal-actions">
+          <button type="button" class="quiet-btn" id="lightboxPrev">Anterior</button>
+          <button type="button" class="quiet-btn" id="lightboxNext">Próxima</button>
+          <button type="button" class="quiet-btn" id="lightboxClose">Fechar</button>
+        </div>
+      </div>
+      <img id="lightboxImg" src="assets/screen_home.webp" alt="Captura ampliada do SZpapers" />
+    </div>
+  </div>
+
+  <!-- Focused Documentation & Legal Reader Modal -->
+  <div class="modal" id="docModal" hidden role="dialog" aria-modal="true" aria-labelledby="docModalTitle">
+    <div class="modal-backdrop" id="docModalBackdrop"></div>
+    <div class="modal-dialog modal-doc">
+      <div class="modal-bar">
+        <div class="doc-modal-tabs" id="docModalTabs">
+          <button type="button" class="pill is-active" data-doc="docs">Documentação</button>
+          <button type="button" class="pill" data-doc="terms">Termos</button>
+          <button type="button" class="pill" data-doc="privacy">Privacidade</button>
+          <button type="button" class="pill" data-doc="dmca">DMCA</button>
+          <button type="button" class="pill" data-doc="licenses">Licenças</button>
+        </div>
+        <button type="button" class="quiet-btn" id="docModalClose">Fechar</button>
+      </div>
+      <div class="doc-modal-meta mono" id="docModalTitle">DOCUMENTATION.md</div>
+      <article class="docs-reader" id="docsReader" tabindex="0"></article>
+    </div>
+  </div>
+
+  <script src="docs-data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
