@@ -37,7 +37,7 @@
       </nav>
 
       <div class="header-right">
-        <a href="https://github.com/Szw087/Szpapers/releases/download/v2.0.0/SZpapers-Setup-2.0.0.exe" class="btn btn-primary btn-sm">Baixar .exe</a>
+        <a href="https://github.com/Szw087/Szpapers/releases/download/v1.0.0/SZpapers-Setup-1.0.0.exe" class="btn btn-primary btn-sm">Baixar .exe</a>
         <button type="button" class="menu-toggle" id="menuToggle" aria-label="Abrir menu" aria-expanded="false">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
             <line x1="4" y1="8" x2="20" y2="8"></line>
@@ -51,7 +51,7 @@
       <a href="#telas">O aplicativo</a>
       <a href="#simulador">Testar ao vivo</a>
       <a href="#sobre">Sobre</a>
-      <a href="https://github.com/Szw087/Szpapers/releases/download/v2.0.0/SZpapers-Setup-2.0.0.exe">Baixar .exe</a>
+      <a href="https://github.com/Szw087/Szpapers/releases/download/v1.0.0/SZpapers-Setup-1.0.0.exe">Baixar .exe</a>
     </div>
   </header>
 
@@ -59,16 +59,16 @@
     <!-- HERO: Generous negative space, single focal visual -->
     <section class="hero">
       <div class="container hero-inner">
-        <p class="eyebrow">Windows 10 e 11 · Núcleo nativo em Rust</p>
+        <p class="eyebrow">Windows 10 e 11 · 100% local</p>
         <h1>Seu desktop Windows,<br />limpo e do seu jeito</h1>
         <p class="hero-sub">
-          Reescrito em Rust com APIs Win32 nativas. Wallpapers locais, melhoria de resolução em GPU, widgets transparentes, cursores minimalistas e acesso protegido por login em um instalador de 5,4 MB.
+          Wallpapers locais, melhoria de resolução em GPU, widgets transparentes, cursores minimalistas e acesso protegido por login em um único aplicativo leve.
         </p>
         <div class="hero-actions">
-          <a href="https://github.com/Szw087/Szpapers/releases/download/v2.0.0/SZpapers-Setup-2.0.0.exe" class="btn btn-primary">Baixar para Windows (.exe)</a>
+          <a href="https://github.com/Szw087/Szpapers/releases/download/v1.0.0/SZpapers-Setup-1.0.0.exe" class="btn btn-primary">Baixar para Windows (.exe)</a>
           <a href="#simulador" class="text-link">Testar ao vivo →</a>
         </div>
-        <p class="hero-dl-meta mono">v2.0.0 (Rust) · 5,37 MB · Windows 10 e 11 (64-bit) · Instalação direta</p>
+        <p class="hero-dl-meta mono">v1.0.0 · 43,9 MB · Windows 10 e 11 (64-bit) · Instalação direta</p>
 
         <figure class="hero-frame">
           <img
@@ -395,26 +395,25 @@
 
         <div class="install-block">
           <div class="install-top">
-            <span>Instalador oficial v2.0.0 em Rust para Windows 10 e 11 (64-bit)</span>
-            <span class="mono">5,37 MB</span>
+            <span>Instalador oficial para Windows 10 e 11 (64-bit)</span>
+            <span class="mono">43,9 MB</span>
           </div>
           <p class="install-desc">
-            Baixe, execute o assistente e abra pelo atalho SZpapers. Binário nativo em Rust, não exige privilégios de administrador e cria desinstalador nativo no Windows.
+            Baixe, execute o assistente e abra pelo atalho SZpapers. Não exige privilégios de administrador e cria desinstalador nativo no Windows.
           </p>
           <div class="install-cta-row">
-            <a href="https://github.com/Szw087/Szpapers/releases/download/v2.0.0/SZpapers-Setup-2.0.0.exe" class="btn btn-primary">Baixar SZpapers-Setup-2.0.0.exe</a>
-            <button type="button" class="quiet-btn" id="copyShaBtn" data-sha="6c3cb48365303c1c4cb02b56092108059e48169c3539c7ace692c1b9003fecbf">Copiar SHA-256</button>
+            <a href="https://github.com/Szw087/Szpapers/releases/download/v1.0.0/SZpapers-Setup-1.0.0.exe" class="btn btn-primary">Baixar SZpapers-Setup-1.0.0.exe</a>
+            <button type="button" class="quiet-btn" id="copyShaBtn" data-sha="4f2e57c49801715b205135bf953ab08459b20748ba989afe933130aff3f69b52">Copiar SHA-256</button>
           </div>
           <p class="sha-line mono">
-            SHA-256: 6c3cb48365303c1c…2c1b9003fecbf · <a href="https://github.com/Szw087/Szpapers/releases/download/v2.0.0/SHA256SUMS.txt">SHA256SUMS.txt</a>
+            SHA-256: 4f2e57c49801715b…30aff3f69b52 · <a href="https://github.com/Szw087/Szpapers/releases/download/v1.0.0/SHA256SUMS.txt">SHA256SUMS.txt</a>
           </p>
           <details class="dev-details">
-            <summary>Compilar pelo código-fonte (Rust 1.80+)</summary>
+            <summary>Executar pelo código-fonte (Python 3.11+)</summary>
             <div class="dev-code-row">
-              <pre><code id="installCmd">cd rust-app\src-tauri
-cargo test
-cargo build --release
-.\target\release\SZpapers.exe</code></pre>
+              <pre><code id="installCmd">python -m venv .venv
+.\.venv\Scripts\pip.exe install -e .
+.\.venv\Scripts\pythonw.exe -m meupaper</code></pre>
               <button type="button" class="quiet-btn" id="copyCmdBtn">Copiar</button>
             </div>
           </details>
