@@ -11,7 +11,7 @@
   <title>SZpapers — Personalização local para Windows 10 e 11</title>
   <meta
     name="description"
-    content="SZpapers é um aplicativo local para Windows 10 e 11 com wallpapers, melhoria de resolução em GPU, widgets transparentes, cursores minimalistas, login seguro e controle da barra de tarefas."
+    content="SZpapers é um aplicativo local para Windows 10 e 11 com wallpapers, melhoria de resolução em GPU, widgets combinados transparentes, cursores minimalistas, login seguro e controle da barra de tarefas."
   />
   <link rel="icon" type="image/svg+xml" href="assets/szpapers_logo.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -23,6 +23,7 @@
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
+  <canvas class="ambient-canvas" id="ambientCanvas" aria-hidden="true"></canvas>
   <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
 
   <header class="site-header">
@@ -40,9 +41,18 @@
 
       <div class="header-right">
         <div class="header-swatches" role="group" aria-label="Cor de destaque">
-          <button type="button" class="swatch-btn is-active" data-preset="azul" title="Tema Azul" aria-label="Tema Azul"><span style="--sw:#1D9BF0"></span></button>
-          <button type="button" class="swatch-btn" data-preset="aurora" title="Tema Aurora" aria-label="Tema Aurora"><span style="--sw:#10B981"></span></button>
-          <button type="button" class="swatch-btn" data-preset="mecha" title="Tema Mecha" aria-label="Tema Mecha"><span style="--sw:#F97316"></span></button>
+          <button type="button" class="swatch-btn is-active" data-preset="azul" title="Azul Studio" aria-label="Tema Azul Studio"><span style="--sw:#1D9BF0"></span></button>
+          <button type="button" class="swatch-btn" data-preset="ciano" title="Ciano Neon" aria-label="Tema Ciano Neon"><span style="--sw:#06B6D4"></span></button>
+          <button type="button" class="swatch-btn" data-preset="aurora" title="Aurora" aria-label="Tema Aurora"><span style="--sw:#10B981"></span></button>
+          <button type="button" class="swatch-btn" data-preset="ambar" title="Âmbar Mecha" aria-label="Tema Âmbar Mecha"><span style="--sw:#F59E0B"></span></button>
+          <button type="button" class="swatch-btn" data-preset="coral" title="Coral" aria-label="Tema Coral"><span style="--sw:#FB7185"></span></button>
+          <button type="button" class="swatch-btn" data-preset="rubi" title="Rubi" aria-label="Tema Rubi"><span style="--sw:#EF4444"></span></button>
+          <button type="button" class="swatch-btn" data-preset="indigo" title="Índigo" aria-label="Tema Índigo"><span style="--sw:#6366F1"></span></button>
+          <button type="button" class="swatch-btn" data-preset="prata" title="Prata" aria-label="Tema Prata"><span style="--sw:#CBD5E1"></span></button>
+          <label class="swatch-btn swatch-picker" title="Cor personalizada" aria-label="Escolher cor personalizada">
+            <input type="color" id="headerAccentPicker" value="#1D9BF0" aria-label="Cor personalizada no cabeçalho" />
+            <span class="swatch-wheel"></span>
+          </label>
         </div>
         <a href="https://github.com/Szw087/Szpapers/releases/download/v1.0.0/SZpapers-Setup-1.0.0.exe" class="btn btn-primary btn-sm">Baixar</a>
         <button type="button" class="menu-toggle" id="menuToggle" aria-label="Abrir menu" aria-expanded="false">
@@ -63,21 +73,21 @@
   </header>
 
   <main id="topo">
-    <!-- HERO: Clean focus with subtle 3D interactive tilt on the real showcase frame -->
+    <!-- HERO: Clean focus with subtle 3D interactive tilt and live spotlight on the real showcase frame -->
     <section class="hero">
       <div class="container hero-inner">
         <p class="eyebrow">Windows 10 e 11 · 100% local</p>
         <h1>Seu desktop Windows,<br />limpo e do seu jeito</h1>
         <p class="hero-sub">
-          Wallpapers locais, melhoria de resolução em GPU, widgets transparentes, cursores minimalistas e acesso protegido por login em um único aplicativo leve.
+          Wallpapers locais, melhoria de resolução em GPU, widgets combinados transparentes, 10 cursores de estúdio e acesso protegido por login em um único aplicativo leve.
         </p>
         <div class="hero-actions">
           <a href="https://github.com/Szw087/Szpapers/releases/download/v1.0.0/SZpapers-Setup-1.0.0.exe" class="btn btn-primary">Baixar para Windows</a>
           <a href="#simulador" class="text-link">Testar ao vivo →</a>
         </div>
-        <p class="hero-dl-meta mono">v1.0.0 · 43,9 MB · Windows 10 e 11 (64-bit) · Instalação direta</p>
+        <p class="hero-dl-meta mono">v1.0.0 · 43,5 MB · Windows 10 e 11 (64-bit) · Instalação direta</p>
 
-        <figure class="hero-frame" id="heroFrame">
+        <figure class="hero-frame hero-window spotlight-surface" id="heroFrame">
           <img
             id="heroPreviewImg"
             src="assets/screen_home.webp"
@@ -113,7 +123,7 @@
           </div>
         </div>
 
-        <div class="tour-tabs" id="tourTabs" role="tablist" aria-label="Telas reais do SZpapers">
+        <div class="tour-tabs reveal-stagger" id="tourTabs" role="tablist" aria-label="Telas reais do SZpapers">
           <button type="button" class="tour-tab is-active" role="tab" aria-selected="true" data-tour="home">Início</button>
           <button type="button" class="tour-tab" role="tab" aria-selected="false" data-tour="explore">Explorar</button>
           <button type="button" class="tour-tab" role="tab" aria-selected="false" data-tour="library">Downloads</button>
@@ -127,7 +137,7 @@
           <button type="button" class="tour-tab" role="tab" aria-selected="false" data-tour="about">Sobre</button>
         </div>
 
-        <figure class="tour-stage" id="tourStage">
+        <figure class="tour-stage spotlight-surface" id="tourStage">
           <img
             id="tourImage"
             src="assets/screen_home.webp"
@@ -152,7 +162,7 @@
         <div class="section-head section-head-row">
           <div>
             <h2>Experimente agora</h2>
-            <p>Arraste e redimensione widgets, troque faixas, teste os cursores, compare a IA 4x ou simule o cofre local.</p>
+            <p>Arraste e redimensione os widgets combinados, ouça o som ambiente ao vivo, teste os 10 cursores de estúdio, compare a IA 4x ou simule o cofre local.</p>
           </div>
 
           <div class="lab-switcher" role="tablist" aria-label="Modos do simulador">
@@ -165,7 +175,7 @@
 
         <!-- LAB 1: Interactive Windows Desktop -->
         <div class="lab-panel" id="lab-desktop" role="tabpanel">
-          <div class="desktop-stage" id="desktopStage" data-cursor="default">
+          <div class="desktop-stage spotlight-surface" id="desktopStage" data-cursor="default">
             <img
               id="desktopBgImg"
               class="desktop-bg"
@@ -173,37 +183,69 @@
               alt="Prévia interativa de área de trabalho"
             />
             <div class="desktop-vignette" aria-hidden="true"></div>
+            <div class="stage-pulse-layer" id="stagePulseLayer" aria-hidden="true"></div>
 
-            <div class="desktop-hint mono" id="desktopHint">Arraste qualquer widget · Roda do mouse redimensiona · Clique no ícone SZ na barra</div>
+            <div class="desktop-top-hud">
+              <div class="desktop-hint mono" id="desktopHint">Arraste qualquer widget · Roda do mouse redimensiona · Clique no ícone SZ na barra</div>
+              <button type="button" class="audio-status-pill mono" id="simAudioStatusBtn" aria-live="polite" title="Controlar som ambiente desta tela">
+                <span class="audio-dot" aria-hidden="true"></span>
+                <svg class="audio-ico audio-ico-on" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                  <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                  <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+                </svg>
+                <svg class="audio-ico audio-ico-off" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+                  <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                  <line x1="23" y1="9" x2="17" y2="15"></line>
+                  <line x1="17" y1="9" x2="23" y2="15"></line>
+                </svg>
+                <span id="simAudioStatusText">Clique para ouvir a música desta tela</span>
+              </button>
+            </div>
 
             <div class="widgets-canvas" id="widgetsCanvas" data-shape="minimal" data-transparent="true">
-              <div class="sim-widget is-selected" data-wkey="clock" style="left:50%; top:24%; --w-scale:1">
+              <!-- Combined Widget 1: Dia e Relógio -->
+              <div class="sim-widget is-selected" data-wkey="day_clock" style="left:50%; top:24%; --w-scale:1">
+                <div class="w-day-heading" id="simDayName">DOMINGO</div>
                 <div class="w-clock-time mono" id="simClockTime">22:46</div>
-                <div class="w-clock-sub" id="simClockDate">Domingo, 27 de dezembro</div>
               </div>
 
-              <div class="sim-widget" data-wkey="weather" style="left:84%; top:18%; --w-scale:1">
-                <div class="w-row">
-                  <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5">
+              <!-- Combined Widget 2: Data e Relógio -->
+              <div class="sim-widget" data-wkey="date_clock" style="left:50%; top:50%; --w-scale:1" hidden>
+                <div class="w-date-line" id="simDateFull">27 de dezembro de 2026</div>
+                <div class="w-clock-compact mono" id="simDateClockTime">22:46:00</div>
+              </div>
+
+              <!-- Combined Widget 3: Relógio + Clima -->
+              <div class="sim-widget" data-wkey="clock_weather" style="left:83%; top:20%; --w-scale:1">
+                <div class="w-cw-head">
+                  <span class="mono w-cw-time" id="simCwTime">22:46</span>
+                  <span class="w-cw-sep" aria-hidden="true"></span>
+                  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
                     <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z"></path>
                   </svg>
                   <span class="mono w-big" id="simTempVal">22°C</span>
                 </div>
-                <div class="w-muted">São Paulo · Limpo</div>
+                <div class="w-muted">São Paulo · Limpo · 64% umidade</div>
               </div>
 
-              <div class="sim-widget" data-wkey="system" style="left:84%; top:72%; --w-scale:1">
-                <div class="w-label">Sistema</div>
-                <div class="w-stat-line"><span>CPU</span><span class="mono" id="simCpuVal">14%</span></div>
-                <div class="w-bar"><span id="simCpuBar" style="width:14%"></span></div>
-                <div class="w-stat-line"><span>GPU</span><span class="mono" id="simGpuVal">22%</span></div>
-                <div class="w-bar"><span id="simGpuBar" style="width:22%"></span></div>
-              </div>
-
-              <div class="sim-widget" data-wkey="media" style="left:16%; top:74%; --w-scale:1">
+              <!-- Combined Widget 4: Música + Barras -->
+              <div class="sim-widget" data-wkey="media_eq" style="left:17%; top:73%; --w-scale:1">
                 <div class="w-media-head">
                   <span class="w-label" id="simMediaState">Tocando</span>
                   <div class="w-media-ctrl">
+                    <button type="button" class="w-mini-btn w-audio-btn" id="simAudioToggleBtn" title="Ativar ou silenciar som ambiente" aria-label="Ativar ou silenciar som ambiente">
+                      <svg class="w-snd-on" viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                        <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                      </svg>
+                      <svg class="w-snd-off" viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+                        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                        <line x1="23" y1="9" x2="17" y2="15"></line>
+                        <line x1="17" y1="9" x2="23" y2="15"></line>
+                      </svg>
+                      <span id="simAudioBtnLabel">Som</span>
+                    </button>
                     <button type="button" class="w-mini-btn" id="simMediaPlayBtn" title="Pausar ou tocar" aria-label="Pausar ou tocar">❚❚</button>
                     <button type="button" class="w-mini-btn" id="simMediaNextBtn" title="Próxima faixa" aria-label="Próxima faixa">»</button>
                   </div>
@@ -215,8 +257,24 @@
                 </div>
               </div>
 
-              <div class="sim-widget" data-wkey="note" style="left:16%; top:32%; --w-scale:1" hidden>
-                <div class="w-label">Nota</div>
+              <!-- Combined Widget 5: Sistema Completo -->
+              <div class="sim-widget" data-wkey="system_full" style="left:83%; top:71%; --w-scale:1">
+                <div class="w-label">Sistema Completo</div>
+                <div class="w-stat-line"><span>CPU</span><span class="mono" id="simCpuVal">14%</span></div>
+                <div class="w-bar"><span id="simCpuBar" style="width:14%"></span></div>
+                <div class="w-stat-line"><span>RAM</span><span class="mono" id="simRamVal">42%</span></div>
+                <div class="w-bar"><span id="simRamBar" style="width:42%"></span></div>
+                <div class="w-stat-line"><span>GPU</span><span class="mono" id="simGpuVal">22%</span></div>
+                <div class="w-bar"><span id="simGpuBar" style="width:22%"></span></div>
+                <div class="w-sys-foot mono" id="simSysFoot">NVMe 58% · 14 MB/s</div>
+              </div>
+
+              <!-- Combined Widget 6: Relógio + Nota -->
+              <div class="sim-widget" data-wkey="clock_note" style="left:17%; top:26%; --w-scale:1" hidden>
+                <div class="w-cn-head">
+                  <span class="w-label">Nota</span>
+                  <span class="mono w-cn-time" id="simNoteTime">22:46</span>
+                </div>
                 <div class="w-note-body" id="simNoteText" contenteditable="true" spellcheck="false">Foco no que importa hoje.</div>
               </div>
             </div>
@@ -228,7 +286,7 @@
                 <strong>SZpapers ativo</strong>
               </div>
               <button type="button" class="pop-item" id="popNextBg">Trocar wallpaper agora</button>
-              <button type="button" class="pop-item" id="popToggleNote">Alternar widget de Nota</button>
+              <button type="button" class="pop-item" id="popToggleNote">Alternar Relógio + Nota</button>
               <button type="button" class="pop-item" id="popToggleTbAlign">Alternar barra Win11 / Win10</button>
             </div>
 
@@ -256,11 +314,12 @@
             <div class="tb-group">
               <span class="tb-label">Widgets</span>
               <div class="pill-row" id="widgetToggleBtns">
-                <button type="button" class="pill is-active" data-wtog="clock">Relógio</button>
-                <button type="button" class="pill is-active" data-wtog="weather">Clima</button>
-                <button type="button" class="pill is-active" data-wtog="system">Sistema</button>
-                <button type="button" class="pill is-active" data-wtog="media">Música</button>
-                <button type="button" class="pill" data-wtog="note">Nota</button>
+                <button type="button" class="pill is-active" data-wtog="day_clock">Dia e Relógio</button>
+                <button type="button" class="pill" data-wtog="date_clock">Data e Relógio</button>
+                <button type="button" class="pill is-active" data-wtog="clock_weather">Relógio + Clima</button>
+                <button type="button" class="pill is-active" data-wtog="media_eq">Música + Barras</button>
+                <button type="button" class="pill is-active" data-wtog="system_full">Sistema Completo</button>
+                <button type="button" class="pill" data-wtog="clock_note">Relógio + Nota</button>
               </div>
             </div>
 
@@ -276,17 +335,17 @@
             </div>
 
             <div class="tb-group">
-              <span class="tb-label">Posição (<span id="selectedWidgetName">Relógio</span>)</span>
+              <span class="tb-label">Posição (<span id="selectedWidgetName">Dia e Relógio</span>)</span>
               <div class="snap-grid" id="snapGrid" role="group" aria-label="Grade 3 por 3 de posição">
-                <button type="button" data-sx="14" data-sy="16" title="Topo Esquerda"></button>
-                <button type="button" data-sx="50" data-sy="16" title="Topo Centro"></button>
-                <button type="button" data-sx="86" data-sy="16" title="Topo Direita"></button>
-                <button type="button" data-sx="14" data-sy="50" title="Meio Esquerda"></button>
+                <button type="button" data-sx="16" data-sy="20" title="Topo Esquerda"></button>
+                <button type="button" data-sx="50" data-sy="20" title="Topo Centro"></button>
+                <button type="button" data-sx="84" data-sy="20" title="Topo Direita"></button>
+                <button type="button" data-sx="16" data-sy="50" title="Meio Esquerda"></button>
                 <button type="button" data-sx="50" data-sy="50" title="Centro"></button>
-                <button type="button" data-sx="86" data-sy="50" title="Meio Direita"></button>
-                <button type="button" data-sx="14" data-sy="78" title="Base Esquerda"></button>
-                <button type="button" data-sx="50" data-sy="78" title="Base Centro"></button>
-                <button type="button" data-sx="86" data-sy="78" title="Base Direita"></button>
+                <button type="button" data-sx="84" data-sy="50" title="Meio Direita"></button>
+                <button type="button" data-sx="16" data-sy="76" title="Base Esquerda"></button>
+                <button type="button" data-sx="50" data-sy="76" title="Base Centro"></button>
+                <button type="button" data-sx="84" data-sy="76" title="Base Direita"></button>
               </div>
             </div>
           </div>
@@ -303,14 +362,19 @@
             </div>
 
             <div class="tb-group">
-              <span class="tb-label">Cursor</span>
+              <span class="tb-label">Cursores Studio</span>
               <div class="pill-row" id="cursorBtns">
                 <button type="button" class="pill is-active" data-cursor="default">Padrão</button>
-                <button type="button" class="pill" data-cursor="souza-minimal-white">White</button>
-                <button type="button" class="pill" data-cursor="souza-minimal-obsidian">Obsidian</button>
-                <button type="button" class="pill" data-cursor="souza-frost-glass">Frost</button>
-                <button type="button" class="pill" data-cursor="souza-precision-mono">Precision</button>
-                <button type="button" class="pill" data-cursor="souza-arctic-trim">Arctic</button>
+                <button type="button" class="pill" data-cursor="sz-obsidian-pulse">Obsidian</button>
+                <button type="button" class="pill" data-cursor="sz-arctic-blade">Arctic</button>
+                <button type="button" class="pill" data-cursor="sz-aurora-flow">Aurora</button>
+                <button type="button" class="pill" data-cursor="sz-cobalt-arc">Cobalt</button>
+                <button type="button" class="pill" data-cursor="sz-amber-spark">Amber</button>
+                <button type="button" class="pill" data-cursor="sz-crimson-edge">Crimson</button>
+                <button type="button" class="pill" data-cursor="sz-frost-crystal">Frost</button>
+                <button type="button" class="pill" data-cursor="sz-mono-architect">Architect</button>
+                <button type="button" class="pill" data-cursor="sz-neon-cyber">Cyber</button>
+                <button type="button" class="pill" data-cursor="sz-stealth-ghost">Ghost</button>
               </div>
             </div>
 
@@ -327,7 +391,7 @@
 
         <!-- LAB 2: Real-ESRGAN 4x Comparator with Auto-Sweep & Pan -->
         <div class="lab-panel" id="lab-upscale" role="tabpanel" hidden>
-          <div class="compare-stage" id="compareStage">
+          <div class="compare-stage spotlight-surface" id="compareStage">
             <div class="compare-layer compare-after">
               <img src="assets/upscale_after.webp" alt="Resultado após melhoria 4x com Real-ESRGAN Vulkan" draggable="false" />
             </div>
@@ -413,7 +477,7 @@
 
         <!-- LAB 4: Local Security & Login Vault Simulator -->
         <div class="lab-panel" id="lab-security" role="tabpanel" hidden>
-          <div class="security-stage">
+          <div class="security-stage spotlight-surface">
             <div class="sec-col">
               <div class="sec-kicker mono">SIMULAÇÃO LOCAL NO NAVEGADOR · ZERO REDE</div>
               <h3>Teste a força da senha e a chave de recuperação</h3>
@@ -461,16 +525,23 @@
           </div>
         </div>
 
-        <!-- Theme Accent Strip tied to SZpapers presets -->
+        <!-- Theme Accent Strip tied to SZpapers presets + live custom color picker -->
         <div class="accent-strip">
           <span>Paletas do SZpapers</span>
           <div class="swatch-row" role="group" aria-label="Paletas de destaque">
-            <button type="button" class="swatch-btn is-active" data-preset="azul" title="Azul" aria-label="Tema Azul"><span style="--sw:#1D9BF0"></span></button>
-            <button type="button" class="swatch-btn" data-preset="vidro" title="Vidro" aria-label="Tema Vidro"><span style="--sw:#38BDF8"></span></button>
+            <button type="button" class="swatch-btn is-active" data-preset="azul" title="Azul Studio" aria-label="Tema Azul Studio"><span style="--sw:#1D9BF0"></span></button>
+            <button type="button" class="swatch-btn" data-preset="ciano" title="Ciano Neon" aria-label="Tema Ciano Neon"><span style="--sw:#06B6D4"></span></button>
             <button type="button" class="swatch-btn" data-preset="aurora" title="Aurora" aria-label="Tema Aurora"><span style="--sw:#10B981"></span></button>
-            <button type="button" class="swatch-btn" data-preset="neon" title="Neon" aria-label="Tema Neon"><span style="--sw:#06B6D4"></span></button>
-            <button type="button" class="swatch-btn" data-preset="mecha" title="Mecha" aria-label="Tema Mecha"><span style="--sw:#F97316"></span></button>
-            <button type="button" class="swatch-btn" data-preset="grafite" title="Grafite" aria-label="Tema Grafite"><span style="--sw:#94A3B8"></span></button>
+            <button type="button" class="swatch-btn" data-preset="ambar" title="Âmbar Mecha" aria-label="Tema Âmbar Mecha"><span style="--sw:#F59E0B"></span></button>
+            <button type="button" class="swatch-btn" data-preset="coral" title="Coral" aria-label="Tema Coral"><span style="--sw:#FB7185"></span></button>
+            <button type="button" class="swatch-btn" data-preset="rubi" title="Rubi" aria-label="Tema Rubi"><span style="--sw:#EF4444"></span></button>
+            <button type="button" class="swatch-btn" data-preset="indigo" title="Índigo" aria-label="Tema Índigo"><span style="--sw:#6366F1"></span></button>
+            <button type="button" class="swatch-btn" data-preset="prata" title="Prata" aria-label="Tema Prata"><span style="--sw:#CBD5E1"></span></button>
+            <label class="custom-color-chip" title="Cor personalizada ao vivo">
+              <input type="color" id="customAccentPicker" value="#1D9BF0" aria-label="Seletor de cor personalizada" />
+              <span class="swatch-wheel"></span>
+              <span class="mono" id="customColorHex">#1D9BF0</span>
+            </label>
           </div>
         </div>
       </div>
@@ -483,20 +554,20 @@
           <h2>Pensado para o dia a dia</h2>
         </div>
 
-        <div class="pillars-grid">
-          <div class="pillar">
+        <div class="pillars-grid reveal-stagger">
+          <div class="pillar spotlight-surface">
             <h3>Windows 10 e 11</h3>
-            <p>Suporte completo para Home, Pro, Enterprise, Education, LTSC e edições N, com backend FFmpeg próprio e ícone SZ nativo na barra de tarefas.</p>
+            <p>Suporte completo para Home, Pro, Enterprise, Education, LTSC e edições N, com motor de mídia FFmpeg próprio e ícone SZ nativo na barra de tarefas.</p>
           </div>
-          <div class="pillar">
+          <div class="pillar spotlight-surface">
             <h3>Login local e segurança</h3>
             <p>Senha protegida com PBKDF2-HMAC-SHA256 (600.000 iterações), chave de recuperação offline, sessão Windows DPAPI, ACL restrita e proteção anti-SSRF.</p>
           </div>
-          <div class="pillar">
+          <div class="pillar spotlight-surface">
             <h3>Privacidade por padrão</h3>
             <p>Tudo permanece na sua máquina em <code>%APPDATA%\MeuPaper</code>. Zero telemetria, zero rastreamento e conformidade com a LGPD.</p>
           </div>
-          <div class="pillar">
+          <div class="pillar spotlight-surface">
             <h3>Restauração imediata</h3>
             <p>Backup automático do Registro antes de alterar cursores ou barra de tarefas, com pausa inteligente em jogos e bateria.</p>
           </div>
@@ -529,36 +600,23 @@
           </div>
         </div>
 
-        <div class="install-block">
+        <div class="install-block spotlight-surface">
           <div class="install-top">
             <span>Instalador oficial para Windows 10 e 11 (64-bit)</span>
-            <span class="mono">43,9 MB</span>
+            <span class="mono">43,5 MB</span>
           </div>
           <p class="install-desc">
             Baixe, execute o assistente e abra pelo atalho SZpapers. Não exige privilégios de administrador e cria desinstalador nativo no Windows.
           </p>
           <div class="install-cta-row">
             <a href="https://github.com/Szw087/Szpapers/releases/download/v1.0.0/SZpapers-Setup-1.0.0.exe" class="btn btn-primary">Baixar para Windows</a>
-            <button type="button" class="quiet-btn" id="copyShaBtn" data-sha="4f2e57c49801715b205135bf953ab08459b20748ba989afe933130aff3f69b52">Copiar SHA-256</button>
           </div>
-          <p class="sha-line mono">
-            SHA-256: 4f2e57c49801715b…30aff3f69b52 · <a href="https://github.com/Szw087/Szpapers/releases/download/v1.0.0/SHA256SUMS.txt">SHA256SUMS.txt</a>
-          </p>
-          <details class="dev-details">
-            <summary>Executar pelo código-fonte (Python 3.11+)</summary>
-            <div class="dev-code-row">
-              <pre><code id="installCmd">python -m venv .venv
-.\.venv\Scripts\pip install -e .
-.\.venv\Scripts\pythonw -m meupaper</code></pre>
-              <button type="button" class="quiet-btn" id="copyCmdBtn">Copiar</button>
-            </div>
-          </details>
         </div>
       </div>
     </section>
   </main>
 
-  <footer class="site-footer">
+  <footer class="site-footer reveal">
     <div class="container footer-inner">
       <div class="footer-left">
         <img src="assets/szpapers_logo.svg" alt="" width="18" height="18" />

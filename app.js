@@ -4,7 +4,243 @@
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   /* ----------------------------------------------------------------------
-     1. Scroll Progress, Reveal Observer & Theme Accent Sync
+     0. Theme Presets (8 Curated Studio Themes + Live Custom Color Picker)
+     ---------------------------------------------------------------------- */
+  const THEME_HEX = {
+    azul: "#1D9BF0",
+    ciano: "#06B6D4",
+    aurora: "#10B981",
+    ambar: "#F59E0B",
+    coral: "#FB7185",
+    rubi: "#EF4444",
+    indigo: "#6366F1",
+    prata: "#CBD5E1",
+  };
+
+  function hexToRgb(hex) {
+    const clean = String(hex || "#1D9BF0").replace("#", "").trim();
+    const full = clean.length === 3 ? clean.split("").map((c) => c + c).join("") : clean;
+    const num = parseInt(full, 16);
+    if (Number.isNaN(num)) return [29, 155, 240];
+    return [(num >> 16) & 255, (num >> 8) & 255, num & 255];
+  }
+
+  const canvasColor = {
+    cur: [29, 155, 240],
+    target: [29, 155, 240],
+  };
+
+  const customAccentPicker = document.getElementById("customAccentPicker");
+  const headerAccentPicker = document.getElementById("headerAccentPicker");
+  const customColorHex = document.getElementById("customColorHex");
+  const customColorChip = customAccentPicker?.closest(".custom-color-chip");
+  const headerSwatchPicker = headerAccentPicker?.closest(".swatch-picker");
+
+  function setRootAccentVars(hex) {
+    const [r, g, b] = hexToRgb(hex);
+    const root = document.documentElement.style;
+    root.setProperty("--accent", hex);
+    root.setProperty("--accent-rgb", `${r}, ${g}, ${b}`);
+    root.setProperty("--accent-soft", `rgba(${r}, ${g}, ${b}, 0.14)`);
+    root.setProperty("--accent-glow", `rgba(${r}, ${g}, ${b}, 0.34)`);
+    root.setProperty("--accent-border", `rgba(${r}, ${g}, ${b}, 0.42)`);
+    canvasColor.target = [r, g, b];
+    const upper = hex.toUpperCase();
+    if (customAccentPicker) customAccentPicker.value = hex;
+    if (headerAccentPicker) headerAccentPicker.value = hex;
+    if (customColorHex) customColorHex.textContent = upper;
+  }
+
+  function applyTheme(preset) {
+    const hex = THEME_HEX[preset] || THEME_HEX.azul;
+    document.documentElement.setAttribute("data-theme", preset);
+    setRootAccentVars(hex);
+    document.querySelectorAll(".swatch-btn[data-preset]").forEach((b) => {
+      b.classList.toggle("is-active", b.dataset.preset === preset);
+    });
+    customColorChip?.classList.remove("is-active");
+    headerSwatchPicker?.classList.remove("is-active");
+    try {
+      localStorage.setItem("szpapers_theme", preset);
+      localStorage.removeItem("szpapers_custom_hex");
+    } catch {
+      /* storage unavailable */
+    }
+  }
+
+  function applyCustomColor(hex) {
+    if (!/^#[0-9a-fA-F]{6}$/.test(hex)) return;
+    document.documentElement.setAttribute("data-theme", "custom");
+    setRootAccentVars(hex);
+    document.querySelectorAll(".swatch-btn[data-preset]").forEach((b) => b.classList.remove("is-active"));
+    customColorChip?.classList.add("is-active");
+    headerSwatchPicker?.classList.add("is-active");
+    try {
+      localStorage.setItem("szpapers_theme", "custom");
+      localStorage.setItem("szpapers_custom_hex", hex);
+    } catch {
+      /* storage unavailable */
+    }
+  }
+
+  document.querySelectorAll(".swatch-btn[data-preset]").forEach((btn) => {
+    btn.addEventListener("click", () => applyTheme(btn.dataset.preset));
+  });
+  customAccentPicker?.addEventListener("input", (e) => applyCustomColor(e.target.value));
+  headerAccentPicker?.addEventListener("input", (e) => applyCustomColor(e.target.value));
+
+  try {
+    const savedTheme = localStorage.getItem("szpapers_theme");
+    const savedHex = localStorage.getItem("szpapers_custom_hex");
+    if (savedTheme === "custom" && savedHex) {
+      applyCustomColor(savedHex);
+      canvasColor.cur = [...canvasColor.target];
+    } else if (savedTheme && THEME_HEX[savedTheme]) {
+      applyTheme(savedTheme);
+      canvasColor.cur = [...canvasColor.target];
+    }
+  } catch {
+    /* ignore */
+  }
+
+  /* ----------------------------------------------------------------------
+     1. Ambient Live Canvas (Flowing Luminous Ribbons + Soft Drifting Halos)
+     ---------------------------------------------------------------------- */
+  const ambientCanvas = document.getElementById("ambientCanvas");
+  if (ambientCanvas) {
+    const ctx2d = ambientCanvas.getContext("2d");
+    let cw = 0;
+    let ch = 0;
+    let dpr = 1;
+    let rafId = null;
+    let pointerX = 0.5;
+    let pointerY = 0.35;
+    let smoothPx = 0.5;
+    let smoothPy = 0.35;
+    let smoothScroll = 0;
+
+    function resizeAmbient() {
+      dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      cw = window.innerWidth;
+      ch = window.innerHeight;
+      ambientCanvas.width = Math.max(1, Math.floor(cw * dpr));
+      ambientCanvas.height = Math.max(1, Math.floor(ch * dpr));
+      ctx2d.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function drawAmbientFrame(nowMs) {
+      if (!ctx2d) return;
+      const t = nowMs * 0.00038;
+
+      // Smoothly lerp active theme tint & pointer/scroll parallax
+      for (let i = 0; i < 3; i += 1) {
+        canvasColor.cur[i] += (canvasColor.target[i] - canvasColor.cur[i]) * 0.07;
+      }
+      smoothPx += (pointerX - smoothPx) * 0.04;
+      smoothPy += (pointerY - smoothPy) * 0.04;
+      const scrollNorm = Math.min(1, window.scrollY / Math.max(1, document.documentElement.scrollHeight - window.innerHeight));
+      smoothScroll += (scrollNorm - smoothScroll) * 0.06;
+
+      const r = Math.round(canvasColor.cur[0]);
+      const g = Math.round(canvasColor.cur[1]);
+      const b = Math.round(canvasColor.cur[2]);
+
+      ctx2d.clearRect(0, 0, cw, ch);
+
+      // Soft drifting ambient light halos
+      const halo1X = cw * (0.22 + Math.sin(t * 0.7) * 0.08 + (smoothPx - 0.5) * 0.06);
+      const halo1Y = ch * (0.18 + Math.cos(t * 0.5) * 0.06 - smoothScroll * 0.08);
+      const g1 = ctx2d.createRadialGradient(halo1X, halo1Y, 0, halo1X, halo1Y, Math.max(cw, ch) * 0.48);
+      g1.addColorStop(0, `rgba(${r}, ${g}, ${b}, 0.12)`);
+      g1.addColorStop(0.55, `rgba(${r}, ${g}, ${b}, 0.03)`);
+      g1.addColorStop(1, "rgba(6, 9, 16, 0)");
+      ctx2d.fillStyle = g1;
+      ctx2d.fillRect(0, 0, cw, ch);
+
+      const halo2X = cw * (0.82 + Math.cos(t * 0.6) * 0.07 - (smoothPx - 0.5) * 0.05);
+      const halo2Y = ch * (0.68 + Math.sin(t * 0.45) * 0.07 + (smoothPy - 0.5) * 0.05);
+      const g2 = ctx2d.createRadialGradient(halo2X, halo2Y, 0, halo2X, halo2Y, Math.max(cw, ch) * 0.42);
+      g2.addColorStop(0, `rgba(${r}, ${g}, ${b}, 0.085)`);
+      g2.addColorStop(0.6, `rgba(${r}, ${g}, ${b}, 0.02)`);
+      g2.addColorStop(1, "rgba(6, 9, 16, 0)");
+      ctx2d.fillStyle = g2;
+      ctx2d.fillRect(0, 0, cw, ch);
+
+      // Silky flowing luminous ribbon waves inspired by SZpapers SceneBackdrop
+      const ribbons = [
+        { baseY: 0.28, amp: 44, freq: 0.0021, speed: 1.0, alpha: 0.16, width: 1.4 },
+        { baseY: 0.46, amp: 58, freq: 0.0017, speed: -0.78, alpha: 0.11, width: 1.1 },
+        { baseY: 0.66, amp: 38, freq: 0.0024, speed: 0.62, alpha: 0.09, width: 1.0 },
+      ];
+
+      ctx2d.save();
+      for (let k = 0; k < ribbons.length; k += 1) {
+        const rb = ribbons[k];
+        const yOffset = ch * rb.baseY - smoothScroll * (75 + k * 28) + (smoothPy - 0.5) * (24 + k * 10);
+        const grad = ctx2d.createLinearGradient(0, yOffset, cw, yOffset);
+        grad.addColorStop(0, `rgba(${r}, ${g}, ${b}, 0)`);
+        grad.addColorStop(0.25, `rgba(${r}, ${g}, ${b}, ${rb.alpha})`);
+        grad.addColorStop(0.55, `rgba(${r}, ${g}, ${b}, ${rb.alpha * 1.25})`);
+        grad.addColorStop(0.82, `rgba(${r}, ${g}, ${b}, ${rb.alpha * 0.7})`);
+        grad.addColorStop(1, `rgba(${r}, ${g}, ${b}, 0)`);
+
+        ctx2d.beginPath();
+        const step = Math.max(24, Math.floor(cw / 42));
+        for (let x = -step; x <= cw + step; x += step) {
+          const phase = x * rb.freq + t * rb.speed * 2.1 + k * 1.9 + (smoothPx - 0.5) * 1.4;
+          const y = yOffset + Math.sin(phase) * rb.amp + Math.cos(phase * 0.55 + k) * (rb.amp * 0.42);
+          if (x <= -step) ctx2d.moveTo(x, y);
+          else ctx2d.lineTo(x, y);
+        }
+        ctx2d.strokeStyle = grad;
+        ctx2d.lineWidth = rb.width;
+        ctx2d.stroke();
+      }
+      ctx2d.restore();
+    }
+
+    function loopAmbient(now) {
+      drawAmbientFrame(now);
+      rafId = requestAnimationFrame(loopAmbient);
+    }
+
+    function startAmbient() {
+      if (reducedMotion || document.hidden || rafId !== null) return;
+      rafId = requestAnimationFrame(loopAmbient);
+    }
+
+    function stopAmbient() {
+      if (rafId !== null) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+    }
+
+    resizeAmbient();
+    window.addEventListener("resize", () => {
+      resizeAmbient();
+      if (reducedMotion) drawAmbientFrame(0);
+    }, { passive: true });
+
+    if (!reducedMotion) {
+      window.addEventListener("pointermove", (e) => {
+        if (cw > 0 && ch > 0) {
+          pointerX = e.clientX / cw;
+          pointerY = e.clientY / ch;
+        }
+      }, { passive: true });
+      document.addEventListener("visibilitychange", () => {
+        if (document.hidden) stopAmbient();
+        else startAmbient();
+      });
+      startAmbient();
+    } else {
+      drawAmbientFrame(0);
+    }
+  }
+
+  /* ----------------------------------------------------------------------
+     2. Scroll Progress, Staggered Reveal, Spotlight Surfaces & Mobile Menu
      ---------------------------------------------------------------------- */
   const scrollBar = document.getElementById("scrollProgress");
   function updateScrollBar() {
@@ -27,11 +263,25 @@
           }
         });
       },
-      { threshold: 0.1 }
+      { threshold: 0.08 }
     );
     reveals.forEach((el) => io.observe(el));
   } else {
     reveals.forEach((el) => el.classList.add("is-visible"));
+  }
+
+  if (!reducedMotion) {
+    document.querySelectorAll(".spotlight-surface").forEach((surface) => {
+      surface.addEventListener("pointermove", (e) => {
+        const rect = surface.getBoundingClientRect();
+        surface.style.setProperty("--mx", `${(e.clientX - rect.left).toFixed(1)}px`);
+        surface.style.setProperty("--my", `${(e.clientY - rect.top).toFixed(1)}px`);
+        surface.classList.add("is-spot-active");
+      });
+      surface.addEventListener("pointerleave", () => {
+        surface.classList.remove("is-spot-active");
+      });
+    });
   }
 
   const menuToggle = document.getElementById("menuToggle");
@@ -50,18 +300,8 @@
     });
   }
 
-  function applyTheme(preset) {
-    document.documentElement.setAttribute("data-theme", preset);
-    document.querySelectorAll(".swatch-btn").forEach((b) => {
-      b.classList.toggle("is-active", b.dataset.preset === preset);
-    });
-  }
-  document.querySelectorAll(".swatch-btn").forEach((btn) => {
-    btn.addEventListener("click", () => applyTheme(btn.dataset.preset));
-  });
-
   /* ----------------------------------------------------------------------
-     2. Interactive Hero Frame (Subtle 3D Tilt + Quick Preview Switcher)
+     3. Interactive Hero Frame (Subtle 3D Tilt + Smooth Screen Switcher)
      ---------------------------------------------------------------------- */
   const heroFrame = document.getElementById("heroFrame");
   const heroPreviewImg = document.getElementById("heroPreviewImg");
@@ -75,7 +315,7 @@
       const r = heroFrame.getBoundingClientRect();
       const nx = ((e.clientX - r.left) / r.width - 0.5) * 2;
       const ny = ((e.clientY - r.top) / r.height - 0.5) * 2;
-      heroFrame.style.transform = `perspective(1400px) rotateX(${(-ny * 2.2).toFixed(2)}deg) rotateY(${(nx * 2.8).toFixed(2)}deg)`;
+      heroFrame.style.transform = `perspective(1400px) rotateX(${(-ny * 2.1).toFixed(2)}deg) rotateY(${(nx * 2.6).toFixed(2)}deg)`;
     });
     heroFrame.addEventListener("pointerleave", () => {
       heroFrame.style.transform = "";
@@ -86,26 +326,26 @@
     btn.addEventListener("click", () => {
       document.querySelectorAll(".hero-dock-pill").forEach((b) => b.classList.toggle("is-active", b === btn));
       if (heroPreviewImg && btn.dataset.heroSrc) {
-        heroPreviewImg.style.opacity = "0.4";
+        heroPreviewImg.classList.add("is-swapping");
         setTimeout(() => {
           heroPreviewImg.src = btn.dataset.heroSrc;
-          heroPreviewImg.style.opacity = "1";
+          heroPreviewImg.classList.remove("is-swapping");
         }, 120);
       }
     });
   });
 
   /* ----------------------------------------------------------------------
-     3. Interactive App Tour (11 Real Screens + Auto-tour + Swipe + Lightbox)
+     4. Interactive App Tour (11 Real Screens + Auto-tour + Swipe + Lightbox)
      ---------------------------------------------------------------------- */
   const TOUR_SCREENS = [
     { key: "home", title: "Início", src: "assets/screen_home.webp", desc: "Painel principal com o wallpaper em uso, atalhos rápidos para cursores, widgets, barra de tarefas e prateleiras da biblioteca." },
     { key: "explore", title: "Explorar", src: "assets/screen_explore.webp", desc: "Galeria local paginada com busca por nome, filtros por coleção, cor, resolução e prévia lateral em monitor." },
     { key: "library", title: "Downloads", src: "assets/screen_library.webp", desc: "Importe arquivos ou pastas arrastando para a janela e ajuste alinhamento, zoom e posição antes de aplicar." },
     { key: "upscale", title: "Melhorar IA", src: "assets/screen_upscale.webp", desc: "Upscale em GPU Vulkan via Real-ESRGAN com modelos Foto e Anime, lupa 1x / 2x / 4x e comparador antes e depois." },
-    { key: "widgets", title: "Widgets", src: "assets/screen_widgets.webp", desc: "Widgets transparentes de relógio, data, clima, CPU/RAM/GPU, rede e música com 5 formatos e grade 3x3 de posição." },
-    { key: "cursors", title: "Cursores", src: "assets/screen_cursors.webp", desc: "Cinco pacotes minimalistas autorais do SZpapers Studio e suporte a pacotes open-source com restauração em um clique." },
-    { key: "taskbar", title: "Barra de tarefas", src: "assets/screen_taskbar.webp", desc: "Transparência, blur, acrílico ou cor sólida na barra do Windows 10 e 11 sem injetar DLL no Explorer, mais Dock opcional." },
+    { key: "widgets", title: "Widgets", src: "assets/screen_widgets.webp", desc: "Widgets combinados e transparentes (Dia e Relógio, Data e Relógio, Relógio + Clima, Música + Barras, Sistema Completo e Relógio + Nota) com 5 formatos e grade 3x3." },
+    { key: "cursors", title: "Cursores", src: "assets/screen_cursors.webp", desc: "Dez pacotes minimalistas autorais do SZpapers Studio e suporte a pacotes open-source com restauração em um clique." },
+    { key: "taskbar", title: "Barra de tarefas", src: "assets/screen_taskbar.webp", desc: "Transparência, blur, acrílico ou cor sólida na barra do Windows 10 e 11 sem injetar DLL no Explorer, com restauração imediata." },
     { key: "monitors", title: "Monitores", src: "assets/screen_monitors.webp", desc: "Mapa visual dos monitores conectados com controle independente por tela ou modo clonado." },
     { key: "login", title: "Tela de Login", src: "assets/screen_login.webp", desc: "Acesso local protegido por PBKDF2-HMAC-SHA256 (600.000 iterações), sessão opcional Windows DPAPI e chave de recuperação offline." },
     { key: "security", title: "Conta e segurança", src: "assets/screen_security.webp", desc: "Bloqueio imediato, login obrigatório ao abrir, troca de senha, rotação da chave de recuperação e registro local de eventos." },
@@ -133,7 +373,7 @@
           tourImage.src = item.src;
           tourImage.alt = `Tela ${item.title} do SZpapers`;
           tourImage.classList.remove("is-swapping");
-        }, 90);
+        }, 105);
       } else {
         tourImage.src = item.src;
         tourImage.alt = `Tela ${item.title} do SZpapers`;
@@ -220,11 +460,767 @@
   renderTour(0, false);
 
   /* ----------------------------------------------------------------------
-     4. Interactive Simulator Tabs (4 Labs)
+     5. Ambient Lo-Fi Web Audio Synthesizer (Strictly Scoped to #simulador Lab 1)
+     ---------------------------------------------------------------------- */
+  const TRACKS = [
+    {
+      title: "Midnight Drive",
+      artist: "SZ Studio Sessions",
+      bpm: 76,
+      mode: "rhodes",
+      chords: [
+        { notes: [50, 53, 57, 60, 64], bass: 38, melody: [69, 67, 64, 62] }, // Dm9
+        { notes: [47, 53, 57, 60, 64], bass: 31, melody: [67, 65, 64, 62] }, // G13
+        { notes: [48, 52, 55, 59, 62], bass: 36, melody: [67, 64, 62, 59] }, // Cmaj9
+        { notes: [49, 55, 58, 61, 65], bass: 33, melody: [64, 61, 58, 57] }, // A7alt
+      ],
+    },
+    {
+      title: "Neon Horizon",
+      artist: "Late Night Lo-Fi",
+      bpm: 82,
+      mode: "synthpad",
+      chords: [
+        { notes: [53, 56, 60, 63, 67], bass: 41, arp: [67, 72, 75, 79, 75, 72, 68, 72] }, // Fm9
+        { notes: [49, 53, 56, 60, 65], bass: 37, arp: [65, 68, 72, 77, 72, 68, 65, 68] }, // DbMaj7
+        { notes: [48, 51, 55, 56, 63], bass: 44, arp: [67, 72, 75, 79, 75, 72, 67, 70] }, // AbMaj7
+        { notes: [51, 55, 58, 60, 63], bass: 39, arp: [67, 70, 72, 75, 72, 70, 67, 63] }, // Eb6
+      ],
+    },
+    {
+      title: "Rain Over Tokyo",
+      artist: "Ambient Desk",
+      bpm: 70,
+      mode: "rainpiano",
+      chords: [
+        { notes: [52, 55, 59, 62, 66], bass: 40, drops: [71, 74, 78, 76] }, // Em9
+        { notes: [48, 52, 55, 59, 64], bass: 36, drops: [71, 76, 79, 74] }, // Cmaj7
+        { notes: [47, 50, 54, 59, 62], bass: 43, drops: [74, 78, 83, 79] }, // Gmaj7
+        { notes: [50, 54, 57, 59, 62], bass: 38, drops: [74, 76, 81, 78] }, // D6
+      ],
+    },
+  ];
+
+  let activeLab = "desktop";
+  let isSimulatorInView = false;
+  let trackIdx = 0;
+  let mediaPlaying = true;
+  let audioMuted = false;
+
+  const simMediaPlayBtn = document.getElementById("simMediaPlayBtn");
+  const simMediaState = document.getElementById("simMediaState");
+  const simMediaTitle = document.getElementById("simMediaTitle");
+  const simMediaArtist = document.getElementById("simMediaArtist");
+  const simEq = document.getElementById("simEq");
+  const simAudioToggleBtn = document.getElementById("simAudioToggleBtn");
+  const simAudioBtnLabel = document.getElementById("simAudioBtnLabel");
+  const simAudioStatusBtn = document.getElementById("simAudioStatusBtn");
+  const simAudioStatusText = document.getElementById("simAudioStatusText");
+
+  const eqBars = simEq ? Array.from(simEq.querySelectorAll("span")) : [];
+  const eqSmooth = new Array(eqBars.length).fill(18);
+
+  const synth = {
+    ctx: null,
+    masterGain: null,
+    musicBus: null,
+    delaySend: null,
+    analyser: null,
+    freqData: null,
+    noiseBuffer: null,
+    rainBuffer: null,
+    rainNode: null,
+    rainGain: null,
+    schedulerTimer: null,
+    suspendTimer: null,
+    lastUnlockAt: 0,
+    nextNoteTime: 0,
+    step: 0,
+    isRunning: false,
+  };
+
+  function midiToHz(midi) {
+    return 440 * Math.pow(2, (midi - 69) / 12);
+  }
+
+  function ensureAudioGraph() {
+    if (synth.ctx) return synth.ctx;
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return null;
+
+    const ctx = new AudioCtx();
+    const musicBus = ctx.createGain();
+    musicBus.gain.value = 0.85;
+
+    const warmFilter = ctx.createBiquadFilter();
+    warmFilter.type = "lowpass";
+    warmFilter.frequency.value = 3600;
+    warmFilter.Q.value = 0.6;
+
+    const compressor = ctx.createDynamicsCompressor();
+    compressor.threshold.value = -16;
+    compressor.knee.value = 18;
+    compressor.ratio.value = 3.2;
+    compressor.attack.value = 0.012;
+    compressor.release.value = 0.22;
+
+    const analyser = ctx.createAnalyser();
+    analyser.fftSize = 128;
+    analyser.smoothingTimeConstant = 0.76;
+
+    const masterGain = ctx.createGain();
+    masterGain.gain.value = 0;
+
+    // Gentle stereo-feel lo-fi feedback delay send
+    const delayNode = ctx.createDelay(1.0);
+    delayNode.delayTime.value = 0.34;
+    const delayFeedback = ctx.createGain();
+    delayFeedback.gain.value = 0.26;
+    const delayTone = ctx.createBiquadFilter();
+    delayTone.type = "lowpass";
+    delayTone.frequency.value = 1750;
+    const delayWet = ctx.createGain();
+    delayWet.gain.value = 0.22;
+
+    musicBus.connect(warmFilter);
+    musicBus.connect(delayNode);
+    delayNode.connect(delayTone);
+    delayTone.connect(delayFeedback);
+    delayFeedback.connect(delayNode);
+    delayTone.connect(delayWet);
+    delayWet.connect(warmFilter);
+
+    warmFilter.connect(compressor);
+    compressor.connect(analyser);
+    analyser.connect(masterGain);
+    masterGain.connect(ctx.destination);
+
+    // Pre-generate short white noise buffer (hi-hats)
+    const hatLen = Math.floor(ctx.sampleRate * 0.14);
+    const hatBuf = ctx.createBuffer(1, hatLen, ctx.sampleRate);
+    const hatCh = hatBuf.getChannelData(0);
+    for (let i = 0; i < hatLen; i += 1) {
+      hatCh[i] = Math.random() * 2 - 1;
+    }
+
+    // Pre-generate 4-second looping pink-ish rain noise buffer
+    const rainLen = Math.floor(ctx.sampleRate * 4);
+    const rainBuf = ctx.createBuffer(1, rainLen, ctx.sampleRate);
+    const rainCh = rainBuf.getChannelData(0);
+    let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
+    for (let i = 0; i < rainLen; i += 1) {
+      const white = Math.random() * 2 - 1;
+      b0 = 0.99886 * b0 + white * 0.0555179;
+      b1 = 0.99332 * b1 + white * 0.0750759;
+      b2 = 0.96900 * b2 + white * 0.1538520;
+      b3 = 0.86650 * b3 + white * 0.3104856;
+      b4 = 0.55000 * b4 + white * 0.5329522;
+      b5 = -0.7616 * b5 - white * 0.0168980;
+      rainCh[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362) * 0.045;
+      b6 = white * 0.115926;
+    }
+
+    const rainGain = ctx.createGain();
+    rainGain.gain.value = 0;
+    const rainBand = ctx.createBiquadFilter();
+    rainBand.type = "bandpass";
+    rainBand.frequency.value = 1150;
+    rainBand.Q.value = 0.45;
+    const rainShelf = ctx.createBiquadFilter();
+    rainShelf.type = "highshelf";
+    rainShelf.frequency.value = 3200;
+    rainShelf.gain.value = -7;
+    rainBand.connect(rainShelf);
+    rainShelf.connect(rainGain);
+    rainGain.connect(warmFilter);
+
+    synth.ctx = ctx;
+    synth.masterGain = masterGain;
+    synth.musicBus = musicBus;
+    synth.analyser = analyser;
+    synth.freqData = new Uint8Array(analyser.frequencyBinCount);
+    synth.noiseBuffer = hatBuf;
+    synth.rainBuffer = rainBuf;
+    synth.rainGain = rainGain;
+    synth.rainInput = rainBand;
+
+    return ctx;
+  }
+
+  function ensureRainBed(active) {
+    if (!synth.ctx || !synth.rainGain) return;
+    const now = synth.ctx.currentTime;
+    if (active) {
+      if (!synth.rainNode) {
+        const src = synth.ctx.createBufferSource();
+        src.buffer = synth.rainBuffer;
+        src.loop = true;
+        src.connect(synth.rainInput);
+        src.start(now);
+        synth.rainNode = src;
+      }
+      synth.rainGain.gain.cancelScheduledValues(now);
+      synth.rainGain.gain.setValueAtTime(synth.rainGain.gain.value, now);
+      synth.rainGain.gain.linearRampToValueAtTime(0.42, now + 0.65);
+    } else {
+      synth.rainGain.gain.cancelScheduledValues(now);
+      synth.rainGain.gain.setValueAtTime(synth.rainGain.gain.value, now);
+      synth.rainGain.gain.linearRampToValueAtTime(0, now + 0.3);
+    }
+  }
+
+  function playRhodes(time, freq, duration, velocity = 0.16) {
+    const ctx = synth.ctx;
+    if (!ctx) return;
+    const osc1 = ctx.createOscillator();
+    const osc2 = ctx.createOscillator();
+    const tine = ctx.createOscillator();
+    const gain = ctx.createGain();
+    const tineGain = ctx.createGain();
+    const lp = ctx.createBiquadFilter();
+
+    osc1.type = "sine";
+    osc1.frequency.setValueAtTime(freq, time);
+    osc2.type = "triangle";
+    osc2.frequency.setValueAtTime(freq * 1.0016, time);
+    tine.type = "sine";
+    tine.frequency.setValueAtTime(freq * 3.0, time);
+
+    lp.type = "lowpass";
+    lp.frequency.setValueAtTime(2100, time);
+    lp.frequency.exponentialRampToValueAtTime(780, time + duration);
+
+    const osc2Mix = ctx.createGain();
+    osc2Mix.gain.value = 0.17;
+
+    tineGain.gain.setValueAtTime(0.0001, time);
+    tineGain.gain.linearRampToValueAtTime(velocity * 0.14, time + 0.01);
+    tineGain.gain.exponentialRampToValueAtTime(0.0001, time + 0.11);
+
+    gain.gain.setValueAtTime(0.0001, time);
+    gain.gain.linearRampToValueAtTime(velocity, time + 0.022);
+    gain.gain.exponentialRampToValueAtTime(velocity * 0.48, time + duration * 0.45);
+    gain.gain.exponentialRampToValueAtTime(0.0001, time + duration);
+
+    osc1.connect(lp);
+    osc2.connect(osc2Mix);
+    osc2Mix.connect(lp);
+    tine.connect(tineGain);
+    tineGain.connect(lp);
+    lp.connect(gain);
+    gain.connect(synth.musicBus);
+
+    osc1.start(time);
+    osc2.start(time);
+    tine.start(time);
+    osc1.stop(time + duration + 0.04);
+    osc2.stop(time + duration + 0.04);
+    tine.stop(time + 0.14);
+  }
+
+  function playPadChord(time, midiNotes, duration, velocity = 0.085) {
+    const ctx = synth.ctx;
+    if (!ctx) return;
+    const filter = ctx.createBiquadFilter();
+    filter.type = "lowpass";
+    filter.frequency.setValueAtTime(420, time);
+    filter.frequency.linearRampToValueAtTime(1450, time + duration * 0.42);
+    filter.frequency.linearRampToValueAtTime(580, time + duration);
+    filter.Q.value = 1.1;
+
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(0.0001, time);
+    gain.gain.linearRampToValueAtTime(velocity, time + 0.48);
+    gain.gain.setValueAtTime(velocity * 0.85, time + duration * 0.72);
+    gain.gain.linearRampToValueAtTime(0.0001, time + duration + 0.25);
+
+    filter.connect(gain);
+    gain.connect(synth.musicBus);
+
+    midiNotes.forEach((m, idx) => {
+      const freq = midiToHz(m);
+      const oA = ctx.createOscillator();
+      const oB = ctx.createOscillator();
+      oA.type = idx % 2 === 0 ? "triangle" : "sawtooth";
+      oB.type = "sine";
+      oA.frequency.setValueAtTime(freq * 0.9985, time);
+      oB.frequency.setValueAtTime(freq * 1.0022, time);
+      const oAGain = ctx.createGain();
+      oAGain.gain.value = oA.type === "sawtooth" ? 0.14 : 0.34;
+      const oBGain = ctx.createGain();
+      oBGain.gain.value = 0.32;
+      oA.connect(oAGain);
+      oAGain.connect(filter);
+      oB.connect(oBGain);
+      oBGain.connect(filter);
+      oA.start(time);
+      oB.start(time);
+      oA.stop(time + duration + 0.3);
+      oB.stop(time + duration + 0.3);
+    });
+  }
+
+  function playBass(time, freq, duration, velocity = 0.28) {
+    const ctx = synth.ctx;
+    if (!ctx) return;
+    const osc = ctx.createOscillator();
+    const sub = ctx.createOscillator();
+    const lp = ctx.createBiquadFilter();
+    const gain = ctx.createGain();
+
+    osc.type = "triangle";
+    osc.frequency.setValueAtTime(freq, time);
+    sub.type = "sine";
+    sub.frequency.setValueAtTime(freq, time);
+
+    lp.type = "lowpass";
+    lp.frequency.setValueAtTime(240, time);
+
+    const oscMix = ctx.createGain();
+    oscMix.gain.value = 0.32;
+
+    gain.gain.setValueAtTime(0.0001, time);
+    gain.gain.linearRampToValueAtTime(velocity, time + 0.02);
+    gain.gain.exponentialRampToValueAtTime(velocity * 0.55, time + duration * 0.6);
+    gain.gain.exponentialRampToValueAtTime(0.0001, time + duration);
+
+    osc.connect(oscMix);
+    oscMix.connect(lp);
+    sub.connect(lp);
+    lp.connect(gain);
+    gain.connect(synth.musicBus);
+
+    osc.start(time);
+    sub.start(time);
+    osc.stop(time + duration + 0.04);
+    sub.stop(time + duration + 0.04);
+  }
+
+  function playKick(time, velocity = 0.18) {
+    const ctx = synth.ctx;
+    if (!ctx) return;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(108, time);
+    osc.frequency.exponentialRampToValueAtTime(42, time + 0.11);
+    gain.gain.setValueAtTime(0.0001, time);
+    gain.gain.linearRampToValueAtTime(velocity, time + 0.006);
+    gain.gain.exponentialRampToValueAtTime(0.0001, time + 0.17);
+    osc.connect(gain);
+    gain.connect(synth.musicBus);
+    osc.start(time);
+    osc.stop(time + 0.19);
+  }
+
+  function playHat(time, velocity = 0.04, open = false) {
+    const ctx = synth.ctx;
+    if (!ctx || !synth.noiseBuffer) return;
+    const src = ctx.createBufferSource();
+    src.buffer = synth.noiseBuffer;
+    const hp = ctx.createBiquadFilter();
+    hp.type = "highpass";
+    hp.frequency.value = 6800;
+    const bp = ctx.createBiquadFilter();
+    bp.type = "bandpass";
+    bp.frequency.value = 9600;
+    bp.Q.value = 0.9;
+    const gain = ctx.createGain();
+    const dur = open ? 0.085 : 0.036;
+    gain.gain.setValueAtTime(0.0001, time);
+    gain.gain.linearRampToValueAtTime(velocity, time + 0.003);
+    gain.gain.exponentialRampToValueAtTime(0.0001, time + dur);
+    src.connect(hp);
+    hp.connect(bp);
+    bp.connect(gain);
+    gain.connect(synth.musicBus);
+    src.start(time);
+    src.stop(time + dur + 0.015);
+  }
+
+  function playBellNote(time, freq, duration, velocity = 0.08) {
+    const ctx = synth.ctx;
+    if (!ctx) return;
+    const osc = ctx.createOscillator();
+    const over = ctx.createOscillator();
+    const gain = ctx.createGain();
+    const overGain = ctx.createGain();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(freq, time);
+    over.type = "triangle";
+    over.frequency.setValueAtTime(freq * 2, time);
+    overGain.gain.value = 0.12;
+    gain.gain.setValueAtTime(0.0001, time);
+    gain.gain.linearRampToValueAtTime(velocity, time + 0.015);
+    gain.gain.exponentialRampToValueAtTime(0.0001, time + duration);
+    osc.connect(gain);
+    over.connect(overGain);
+    overGain.connect(gain);
+    gain.connect(synth.musicBus);
+    osc.start(time);
+    over.start(time);
+    osc.stop(time + duration + 0.03);
+    over.stop(time + duration + 0.03);
+  }
+
+  function scheduleStep(stepIndex, time) {
+    const tr = TRACKS[trackIdx];
+    const stepDur = 60 / tr.bpm / 4; // 16th note duration
+    const bar = Math.floor(stepIndex / 16) % tr.chords.length;
+    const beatStep = stepIndex % 16;
+    const chord = tr.chords[bar];
+    const swing = beatStep % 2 === 1 ? stepDur * 0.12 : 0;
+    const t = time + swing;
+
+    if (tr.mode === "rhodes") {
+      // Warm Rhodes chord strum on beat 1 & soft ghost re-strike on step 10
+      if (beatStep === 0) {
+        chord.notes.forEach((n, idx) => {
+          playRhodes(t + idx * 0.022, midiToHz(n), stepDur * 11.5, 0.115);
+        });
+        playBass(t, midiToHz(chord.bass), stepDur * 8.5, 0.28);
+        playKick(t, 0.17);
+      } else if (beatStep === 10) {
+        chord.notes.slice(1).forEach((n, idx) => {
+          playRhodes(t + idx * 0.018, midiToHz(n), stepDur * 5.2, 0.072);
+        });
+        playBass(t, midiToHz(chord.bass + 12), stepDur * 4.5, 0.16);
+        playKick(t, 0.12);
+      }
+      // Subtle melodic rhodes accents
+      if (beatStep === 6 || beatStep === 14) {
+        const note = chord.melody[(bar + (beatStep === 14 ? 2 : 0)) % chord.melody.length];
+        playRhodes(t, midiToHz(note), stepDur * 3.8, 0.075);
+      }
+      // Gentle lo-fi hi-hat shimmer
+      if (beatStep % 4 === 2) {
+        playHat(t, 0.042, beatStep === 14);
+      } else if (beatStep === 7 || beatStep === 15) {
+        playHat(t, 0.022, false);
+      }
+    } else if (tr.mode === "synthpad") {
+      // Dreamy synth-pad swell + mellow arpeggio
+      if (beatStep === 0) {
+        playPadChord(t, chord.notes, stepDur * 15.5, 0.09);
+        playBass(t, midiToHz(chord.bass), stepDur * 14.0, 0.24);
+        playKick(t, 0.14);
+      }
+      if (beatStep === 8) {
+        playKick(t, 0.1);
+      }
+      if (beatStep % 2 === 0) {
+        const arpNote = chord.arp[(beatStep / 2) % chord.arp.length];
+        playBellNote(t, midiToHz(arpNote), stepDur * 3.4, 0.068);
+      }
+      if (beatStep % 4 === 2) {
+        playHat(t, 0.028, false);
+      }
+    } else if (tr.mode === "rainpiano") {
+      // Calm rolled electric piano + delicate high raindrop chimes
+      if (beatStep === 0) {
+        chord.notes.forEach((n, idx) => {
+          playRhodes(t + idx * 0.036, midiToHz(n), stepDur * 14.5, 0.105);
+        });
+        playBass(t, midiToHz(chord.bass), stepDur * 13.0, 0.22);
+      }
+      if (beatStep === 6 || beatStep === 12) {
+        const dropNote = chord.drops[(bar + (beatStep === 12 ? 1 : 0)) % chord.drops.length];
+        playBellNote(t, midiToHz(dropNote), stepDur * 5.2, 0.062);
+      }
+      if (beatStep === 14) {
+        const hi = chord.notes[chord.notes.length - 1];
+        playRhodes(t, midiToHz(hi), stepDur * 3.2, 0.06);
+      }
+    }
+  }
+
+  function runScheduler() {
+    if (!synth.isRunning || !synth.ctx || synth.ctx.state !== "running") return;
+    const tr = TRACKS[trackIdx];
+    const stepDur = 60 / tr.bpm / 4;
+    const lookAhead = 0.24;
+    while (synth.nextNoteTime < synth.ctx.currentTime + lookAhead) {
+      scheduleStep(synth.step, synth.nextNoteTime);
+      synth.nextNoteTime += stepDur;
+      synth.step = (synth.step + 1) % 64;
+    }
+  }
+
+  function shouldPlayAudio() {
+    return (
+      isSimulatorInView &&
+      activeLab === "desktop" &&
+      mediaPlaying &&
+      !audioMuted &&
+      document.visibilityState === "visible"
+    );
+  }
+
+  function startSynthEngine() {
+    if (synth.suspendTimer) {
+      clearTimeout(synth.suspendTimer);
+      synth.suspendTimer = null;
+    }
+    const ctx = ensureAudioGraph();
+    if (!ctx) return;
+    if (ctx.state === "suspended") {
+      ctx.resume().then(() => {
+        if (shouldPlayAudio()) startSynthEngine();
+        syncAudioUI();
+      }).catch(() => {
+        syncAudioUI();
+      });
+      return;
+    }
+    if (ctx.state !== "running") return;
+
+    const now = ctx.currentTime;
+    if (!synth.isRunning) {
+      synth.isRunning = true;
+      synth.nextNoteTime = now + 0.04;
+      if (synth.schedulerTimer) clearInterval(synth.schedulerTimer);
+      synth.schedulerTimer = setInterval(runScheduler, 75);
+      runScheduler();
+    }
+
+    // Smoothly ramp master gain from current level to 0.24 over 0.5s
+    synth.masterGain.gain.cancelScheduledValues(now);
+    synth.masterGain.gain.setValueAtTime(synth.masterGain.gain.value, now);
+    synth.masterGain.gain.linearRampToValueAtTime(0.24, now + 0.5);
+
+    ensureRainBed(TRACKS[trackIdx].mode === "rainpiano");
+    syncAudioUI();
+  }
+
+  function stopSynthEngine() {
+    if (synth.schedulerTimer) {
+      clearInterval(synth.schedulerTimer);
+      synth.schedulerTimer = null;
+    }
+    synth.isRunning = false;
+    if (synth.ctx && synth.masterGain) {
+      const now = synth.ctx.currentTime;
+      synth.masterGain.gain.cancelScheduledValues(now);
+      synth.masterGain.gain.setValueAtTime(synth.masterGain.gain.value, now);
+      synth.masterGain.gain.linearRampToValueAtTime(0, now + 0.3);
+      ensureRainBed(false);
+      if (synth.suspendTimer) clearTimeout(synth.suspendTimer);
+      synth.suspendTimer = setTimeout(() => {
+        synth.suspendTimer = null;
+        if (!synth.isRunning && synth.ctx) {
+          if (synth.rainNode) {
+            try { synth.rainNode.stop(); } catch { /* already stopped */ }
+            synth.rainNode.disconnect();
+            synth.rainNode = null;
+          }
+          if (synth.ctx.state === "running") {
+            synth.ctx.suspend().catch(() => {});
+          }
+        }
+      }, 360);
+    }
+    syncAudioUI();
+  }
+
+  function reconcileAudio() {
+    if (shouldPlayAudio()) {
+      startSynthEngine();
+    } else {
+      stopSynthEngine();
+    }
+  }
+
+  function syncAudioUI() {
+    const isLive = Boolean(synth.isRunning && synth.ctx && synth.ctx.state === "running" && shouldPlayAudio());
+    const needsUnlock = shouldPlayAudio() && (!synth.ctx || synth.ctx.state !== "running");
+
+    // Top-right subtle status pill
+    if (simAudioStatusBtn && simAudioStatusText) {
+      simAudioStatusBtn.classList.toggle("is-live", isLive);
+      const icoOn = simAudioStatusBtn.querySelector(".audio-ico-on");
+      const icoOff = simAudioStatusBtn.querySelector(".audio-ico-off");
+      if (icoOn) icoOn.hidden = audioMuted || !mediaPlaying;
+      if (icoOff) icoOff.hidden = !(audioMuted || !mediaPlaying);
+
+      if (isLive) {
+        simAudioStatusText.textContent = "Som ambiente ativo nesta tela";
+      } else if (audioMuted) {
+        simAudioStatusText.textContent = "Som silenciado · Clique para ativar";
+      } else if (!mediaPlaying) {
+        simAudioStatusText.textContent = "Música pausada";
+      } else if (needsUnlock) {
+        simAudioStatusText.textContent = "Clique para ouvir a música desta tela";
+      } else {
+        simAudioStatusText.textContent = "Som ambiente disponível nesta tela";
+      }
+    }
+
+    // Compact toggle inside Lab 1 Media widget
+    if (simAudioToggleBtn) {
+      const sndOn = simAudioToggleBtn.querySelector(".w-snd-on");
+      const sndOff = simAudioToggleBtn.querySelector(".w-snd-off");
+      const mutedVisual = audioMuted || needsUnlock;
+      if (sndOn) sndOn.hidden = mutedVisual;
+      if (sndOff) sndOff.hidden = !mutedVisual;
+      simAudioToggleBtn.classList.toggle("is-active", isLive);
+      if (simAudioBtnLabel) {
+        simAudioBtnLabel.textContent = isLive ? "Som" : (audioMuted ? "Mudo" : "Ouvir");
+      }
+    }
+  }
+
+  function syncMediaUI() {
+    const tr = TRACKS[trackIdx];
+    if (simMediaTitle) simMediaTitle.textContent = tr.title;
+    if (simMediaArtist) simMediaArtist.textContent = tr.artist;
+    if (simMediaState) simMediaState.textContent = mediaPlaying ? "Tocando" : "Pausado";
+    if (simMediaPlayBtn) simMediaPlayBtn.textContent = mediaPlaying ? "❚❚" : "▶";
+    syncAudioUI();
+  }
+
+  function handleUserAudioToggle() {
+    const ctx = ensureAudioGraph();
+    if (performance.now() - synth.lastUnlockAt < 400) {
+      audioMuted = false;
+      mediaPlaying = true;
+      syncMediaUI();
+      reconcileAudio();
+      return;
+    }
+    if (ctx && ctx.state === "suspended" && !audioMuted && mediaPlaying) {
+      audioMuted = false;
+      mediaPlaying = true;
+      ctx.resume().then(() => {
+        syncMediaUI();
+        reconcileAudio();
+      }).catch(() => syncAudioUI());
+      return;
+    }
+    if (!mediaPlaying) {
+      mediaPlaying = true;
+      audioMuted = false;
+    } else {
+      audioMuted = !audioMuted;
+    }
+    syncMediaUI();
+    reconcileAudio();
+  }
+
+  simAudioToggleBtn?.addEventListener("click", (e) => {
+    e.stopPropagation();
+    handleUserAudioToggle();
+  });
+
+  simAudioStatusBtn?.addEventListener("click", (e) => {
+    e.stopPropagation();
+    handleUserAudioToggle();
+  });
+
+  simMediaPlayBtn?.addEventListener("click", (e) => {
+    e.stopPropagation();
+    mediaPlaying = !mediaPlaying;
+    syncMediaUI();
+    reconcileAudio();
+  });
+
+  document.getElementById("simMediaNextBtn")?.addEventListener("click", (e) => {
+    e.stopPropagation();
+    trackIdx = (trackIdx + 1) % TRACKS.length;
+    synth.step = 0;
+    mediaPlaying = true;
+    syncMediaUI();
+    if (shouldPlayAudio()) {
+      const ctx = ensureAudioGraph();
+      if (ctx && ctx.state === "running") {
+        synth.nextNoteTime = ctx.currentTime + 0.04;
+        ensureRainBed(TRACKS[trackIdx].mode === "rainpiano");
+      }
+    }
+    reconcileAudio();
+  });
+
+  // One-time passive unlock listener so first user gesture activates sound if #simulador is in view
+  function onFirstUserGesture(e) {
+    window.removeEventListener("pointerdown", onFirstUserGesture);
+    window.removeEventListener("keydown", onFirstUserGesture);
+    window.removeEventListener("click", onFirstUserGesture);
+    const wasLocked = !synth.ctx || synth.ctx.state !== "running";
+    if (wasLocked) synth.lastUnlockAt = performance.now();
+    const ctx = ensureAudioGraph();
+    if (!ctx) return;
+    if (e && e.target && e.target.closest && e.target.closest("#simAudioToggleBtn, #simAudioStatusBtn")) {
+      return;
+    }
+    if (ctx.state === "suspended") {
+      ctx.resume().then(() => {
+        reconcileAudio();
+      }).catch(() => {
+        syncAudioUI();
+      });
+    } else {
+      reconcileAudio();
+    }
+  }
+  window.addEventListener("pointerdown", onFirstUserGesture, { passive: true });
+  window.addEventListener("keydown", onFirstUserGesture, { passive: true });
+  window.addEventListener("click", onFirstUserGesture, { passive: true });
+
+  // Strict IntersectionObserver watching "Experimente agora" section (#simulador / #testar)
+  const simSection = document.getElementById("simulador") || document.getElementById("testar");
+  if (simSection && "IntersectionObserver" in window) {
+    const audioObserver = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          isSimulatorInView =
+            entry.isIntersecting &&
+            (entry.intersectionRatio >= 0.25 || entry.intersectionRect.height >= window.innerHeight * 0.45);
+          reconcileAudio();
+        });
+      },
+      { threshold: [0, 0.1, 0.25, 0.4, 0.6] }
+    );
+    audioObserver.observe(simSection);
+  }
+
+  document.addEventListener("visibilitychange", () => {
+    reconcileAudio();
+  });
+
+  // Real-time 7-bar Equalizer driven by Web Audio AnalyserNode
+  const EQ_BINS = [1, 2, 4, 7, 11, 16, 22];
+  function updateEqualizerLoop() {
+    if (eqBars.length > 0 && !document.hidden) {
+      const liveAudio = Boolean(synth.isRunning && synth.analyser && synth.freqData && synth.ctx && synth.ctx.state === "running" && shouldPlayAudio());
+      if (liveAudio) {
+        synth.analyser.getByteFrequencyData(synth.freqData);
+        for (let i = 0; i < eqBars.length; i += 1) {
+          const binIdx = Math.min(synth.freqData.length - 1, EQ_BINS[i] || i + 1);
+          const raw = synth.freqData[binIdx] || 0;
+          const targetH = Math.max(16, Math.min(100, 14 + (raw / 255) * 118));
+          eqSmooth[i] += (targetH - eqSmooth[i]) * 0.34;
+          eqBars[i].style.height = `${Math.round(eqSmooth[i])}%`;
+        }
+      } else {
+        const t = performance.now() / 240;
+        for (let i = 0; i < eqBars.length; i += 1) {
+          const targetH = mediaPlaying && !audioMuted ? 18 + ((Math.sin(t + i * 0.95) + 1) * 16) : 14;
+          eqSmooth[i] += (targetH - eqSmooth[i]) * 0.2;
+          eqBars[i].style.height = `${Math.round(eqSmooth[i])}%`;
+        }
+      }
+    }
+    requestAnimationFrame(updateEqualizerLoop);
+  }
+  syncMediaUI();
+  requestAnimationFrame(updateEqualizerLoop);
+
+  /* ----------------------------------------------------------------------
+     6. Interactive Simulator Tabs (4 Labs)
      ---------------------------------------------------------------------- */
   document.querySelectorAll("[data-lab]").forEach((btn) => {
     btn.addEventListener("click", () => {
       const key = btn.dataset.lab;
+      activeLab = key;
       document.querySelectorAll("[data-lab]").forEach((b) => {
         const active = b.dataset.lab === key;
         b.classList.toggle("is-active", active);
@@ -233,15 +1229,17 @@
       document.querySelectorAll(".lab-panel").forEach((p) => {
         p.hidden = p.id !== `lab-${key}`;
       });
+      reconcileAudio();
     });
   });
 
   /* ----------------------------------------------------------------------
-     5. Lab 1 — Interactive Desktop (Drag, Resize, 3x3 Snap, Media, Taskbar)
+     7. Lab 1 — Interactive Desktop (6 Combined Widgets, 10 Studio Cursors, 3x3 Snap)
      ---------------------------------------------------------------------- */
   const desktopStage = document.getElementById("desktopStage");
   const desktopBgImg = document.getElementById("desktopBgImg");
   const widgetsCanvas = document.getElementById("widgetsCanvas");
+  const stagePulseLayer = document.getElementById("stagePulseLayer");
   const simTaskbar = document.getElementById("simTaskbar");
   const simTrayPopover = document.getElementById("simTrayPopover");
   const selectedWidgetName = document.getElementById("selectedWidgetName");
@@ -249,22 +1247,46 @@
   let bgIdx = 0;
 
   const WIDGET_NAMES = {
-    clock: "Relógio",
-    weather: "Clima",
-    system: "Sistema",
-    media: "Música",
-    note: "Nota",
+    day_clock: "Dia e Relógio",
+    date_clock: "Data e Relógio",
+    clock_weather: "Relógio + Clima",
+    media_eq: "Música + Barras",
+    system_full: "Sistema Completo",
+    clock_note: "Relógio + Nota",
   };
 
   const DEFAULT_WIDGET_POS = {
-    clock:   { x: 50, y: 24, s: 1 },
-    weather: { x: 84, y: 18, s: 1 },
-    system:  { x: 84, y: 72, s: 1 },
-    media:   { x: 16, y: 74, s: 1 },
-    note:    { x: 16, y: 32, s: 1 },
+    day_clock:     { x: 50, y: 24, s: 1, hidden: false },
+    date_clock:    { x: 50, y: 50, s: 1, hidden: true },
+    clock_weather: { x: 83, y: 20, s: 1, hidden: false },
+    media_eq:      { x: 17, y: 73, s: 1, hidden: false },
+    system_full:   { x: 83, y: 71, s: 1, hidden: false },
+    clock_note:    { x: 17, y: 26, s: 1, hidden: true },
   };
 
-  let selectedWidgetKey = "clock";
+  function spawnPulseRing(xPct, yPct, wide = false) {
+    if (!stagePulseLayer || reducedMotion) return;
+    const ring = document.createElement("span");
+    ring.className = wide ? "stage-pulse-ring is-wide" : "stage-pulse-ring";
+    ring.style.left = `${xPct}%`;
+    ring.style.top = `${yPct}%`;
+    stagePulseLayer.appendChild(ring);
+    setTimeout(() => ring.remove(), wide ? 680 : 560);
+  }
+
+  function swapDesktopWallpaper() {
+    bgIdx = (bgIdx + 1) % BG_LIST.length;
+    if (desktopBgImg) {
+      desktopBgImg.classList.add("is-swapping");
+      setTimeout(() => {
+        desktopBgImg.src = BG_LIST[bgIdx];
+        desktopBgImg.classList.remove("is-swapping");
+      }, 150);
+    }
+    spawnPulseRing(50, 50, true);
+  }
+
+  let selectedWidgetKey = "day_clock";
   function selectWidget(key) {
     selectedWidgetKey = key;
     widgetsCanvas?.querySelectorAll(".sim-widget").forEach((w) => {
@@ -282,6 +1304,7 @@
         return;
       }
       e.preventDefault();
+      el.classList.remove("is-snapping");
       selectWidget(key);
       const rect = widgetsCanvas.getBoundingClientRect();
       dragState = { el, rect };
@@ -304,7 +1327,7 @@
     }, { passive: false });
   });
 
-  // 3x3 Snap Grid (auto-swaps if another visible widget occupies the target cell)
+  // 3x3 Snap Grid with auto-swap + smooth glide + pulse ring feedback
   document.querySelectorAll("#snapGrid button").forEach((btn) => {
     btn.addEventListener("click", () => {
       const el = widgetsCanvas?.querySelector(`.sim-widget[data-wkey="${selectedWidgetKey}"]`);
@@ -319,84 +1342,65 @@
         const ox = parseFloat(other.style.left) || 0;
         const oy = parseFloat(other.style.top) || 0;
         if (Math.abs(ox - sx) < 14 && Math.abs(oy - sy) < 14) {
+          other.classList.add("is-snapping");
           other.style.left = `${prevX}%`;
           other.style.top = `${prevY}%`;
+          setTimeout(() => other.classList.remove("is-snapping"), 320);
         }
       });
 
       el.hidden = false;
       document.querySelector(`#widgetToggleBtns .pill[data-wtog="${selectedWidgetKey}"]`)?.classList.add("is-active");
+      el.classList.add("is-snapping");
       el.style.left = `${sx}%`;
       el.style.top = `${sy}%`;
+      setTimeout(() => el.classList.remove("is-snapping"), 320);
+      spawnPulseRing(sx, sy, false);
     });
   });
 
-  // Toggle individual widgets ON/OFF
+  // Toggle individual combined widgets ON/OFF
   function toggleWidgetKey(key) {
     const el = widgetsCanvas?.querySelector(`.sim-widget[data-wkey="${key}"]`);
     const pill = document.querySelector(`#widgetToggleBtns .pill[data-wtog="${key}"]`);
     if (!el) return;
     el.hidden = !el.hidden;
     pill?.classList.toggle("is-active", !el.hidden);
-    if (!el.hidden) selectWidget(key);
+    if (!el.hidden) {
+      selectWidget(key);
+      const px = parseFloat(el.style.left) || 50;
+      const py = parseFloat(el.style.top) || 50;
+      spawnPulseRing(px, py, false);
+    }
   }
 
   document.querySelectorAll("#widgetToggleBtns .pill").forEach((btn) => {
     btn.addEventListener("click", () => toggleWidgetKey(btn.dataset.wtog));
   });
 
-  // Live Interactive Media Widget & Animated Equalizer
-  const TRACKS = [
-    { title: "Midnight Drive", artist: "SZ Studio Sessions" },
-    { title: "Neon Horizon", artist: "Late Night Lo-Fi" },
-    { title: "Rain Over Tokyo", artist: "Ambient Desk" },
-  ];
-  let trackIdx = 0;
-  let mediaPlaying = true;
-  const simMediaPlayBtn = document.getElementById("simMediaPlayBtn");
-  const simMediaState = document.getElementById("simMediaState");
-  const simMediaTitle = document.getElementById("simMediaTitle");
-  const simMediaArtist = document.getElementById("simMediaArtist");
-  const simEq = document.getElementById("simEq");
-
-  function syncMediaUI() {
-    const tr = TRACKS[trackIdx];
-    if (simMediaTitle) simMediaTitle.textContent = tr.title;
-    if (simMediaArtist) simMediaArtist.textContent = tr.artist;
-    if (simMediaState) simMediaState.textContent = mediaPlaying ? "Tocando" : "Pausado";
-    if (simMediaPlayBtn) simMediaPlayBtn.textContent = mediaPlaying ? "❚❚" : "▶";
-  }
-
-  simMediaPlayBtn?.addEventListener("click", () => {
-    mediaPlaying = !mediaPlaying;
-    syncMediaUI();
-  });
-  document.getElementById("simMediaNextBtn")?.addEventListener("click", () => {
-    trackIdx = (trackIdx + 1) % TRACKS.length;
-    mediaPlaying = true;
-    syncMediaUI();
-  });
-
+  // Subtle realistic telemetry oscillation for Sistema Completo
   setInterval(() => {
-    if (!simEq) return;
-    simEq.querySelectorAll("span").forEach((bar, i) => {
-      const h = mediaPlaying ? 25 + ((Math.sin(Date.now() / 190 + i * 1.1) + 1) * 37) : 14;
-      bar.style.height = `${Math.round(h)}%`;
-    });
-  }, 180);
+    const now = Date.now();
+    const cpu = 11 + Math.round((Math.sin(now / 2300) + 1) * 6);
+    const ram = 39 + Math.round((Math.sin(now / 4100 + 1.2) + 1) * 4);
+    const gpu = 18 + Math.round((Math.cos(now / 2900) + 1) * 7);
+    const net = 8 + Math.round((Math.sin(now / 1700) + 1) * 6);
 
-  // Subtle realistic telemetry oscillation
-  setInterval(() => {
-    const cpu = 11 + Math.round((Math.sin(Date.now() / 2300) + 1) * 6);
-    const gpu = 18 + Math.round((Math.cos(Date.now() / 2900) + 1) * 7);
     const cpuVal = document.getElementById("simCpuVal");
     const cpuBar = document.getElementById("simCpuBar");
+    const ramVal = document.getElementById("simRamVal");
+    const ramBar = document.getElementById("simRamBar");
     const gpuVal = document.getElementById("simGpuVal");
     const gpuBar = document.getElementById("simGpuBar");
+    const sysFoot = document.getElementById("simSysFoot");
+
     if (cpuVal) cpuVal.textContent = `${cpu}%`;
     if (cpuBar) cpuBar.style.width = `${cpu}%`;
+    if (ramVal) ramVal.textContent = `${ram}%`;
+    if (ramBar) ramBar.style.width = `${ram}%`;
     if (gpuVal) gpuVal.textContent = `${gpu}%`;
     if (gpuBar) gpuBar.style.width = `${gpu}%`;
+    if (sysFoot) sysFoot.textContent = `NVMe 58% · ${net} MB/s`;
   }, 1800);
 
   // Taskbar SZ icon mini-popover + alignment toggle
@@ -420,12 +1424,11 @@
     }
   });
   document.getElementById("popNextBg")?.addEventListener("click", () => {
-    bgIdx = (bgIdx + 1) % BG_LIST.length;
-    if (desktopBgImg) desktopBgImg.src = BG_LIST[bgIdx];
+    swapDesktopWallpaper();
     if (simTrayPopover) simTrayPopover.hidden = true;
   });
   document.getElementById("popToggleNote")?.addEventListener("click", () => {
-    toggleWidgetKey("note");
+    toggleWidgetKey("clock_note");
     if (simTrayPopover) simTrayPopover.hidden = true;
   });
   document.getElementById("popToggleTbAlign")?.addEventListener("click", () => {
@@ -461,43 +1464,59 @@
     });
   });
 
-  document.getElementById("swapBgBtn")?.addEventListener("click", () => {
-    bgIdx = (bgIdx + 1) % BG_LIST.length;
-    if (desktopBgImg) desktopBgImg.src = BG_LIST[bgIdx];
-  });
+  document.getElementById("swapBgBtn")?.addEventListener("click", swapDesktopWallpaper);
 
   document.getElementById("resetWidgetsBtn")?.addEventListener("click", () => {
     Object.entries(DEFAULT_WIDGET_POS).forEach(([key, pos]) => {
       const el = widgetsCanvas?.querySelector(`.sim-widget[data-wkey="${key}"]`);
       if (el) {
+        el.classList.add("is-snapping");
         el.style.left = `${pos.x}%`;
         el.style.top = `${pos.y}%`;
         el.style.setProperty("--w-scale", String(pos.s));
-        el.hidden = key === "note";
-        document.querySelector(`#widgetToggleBtns .pill[data-wtog="${key}"]`)?.classList.toggle("is-active", key !== "note");
+        el.hidden = pos.hidden;
+        setTimeout(() => el.classList.remove("is-snapping"), 320);
+        document.querySelector(`#widgetToggleBtns .pill[data-wtog="${key}"]`)?.classList.toggle("is-active", !pos.hidden);
       }
     });
-    selectWidget("clock");
+    selectWidget("day_clock");
+    spawnPulseRing(50, 24, false);
   });
 
   function tickClock() {
     const now = new Date();
-    const timeStr = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
-    const c = document.getElementById("simClockTime");
-    const t = document.getElementById("simTrayTime");
-    const d = document.getElementById("simClockDate");
-    if (c) c.textContent = timeStr;
-    if (t) t.textContent = timeStr;
-    if (d) {
-      const fmt = now.toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" });
-      d.textContent = fmt.charAt(0).toUpperCase() + fmt.slice(1);
+    const hh = String(now.getHours()).padStart(2, "0");
+    const mm = String(now.getMinutes()).padStart(2, "0");
+    const ss = String(now.getSeconds()).padStart(2, "0");
+    const timeStr = `${hh}:${mm}`;
+    const fullTimeStr = `${hh}:${mm}:${ss}`;
+
+    const dayEl = document.getElementById("simDayName");
+    const clockEl = document.getElementById("simClockTime");
+    const dateFullEl = document.getElementById("simDateFull");
+    const dateClockEl = document.getElementById("simDateClockTime");
+    const cwTimeEl = document.getElementById("simCwTime");
+    const noteTimeEl = document.getElementById("simNoteTime");
+    const trayEl = document.getElementById("simTrayTime");
+
+    if (dayEl) {
+      dayEl.textContent = now.toLocaleDateString("pt-BR", { weekday: "long" }).toUpperCase();
+    }
+    if (clockEl) clockEl.textContent = timeStr;
+    if (dateClockEl) dateClockEl.textContent = fullTimeStr;
+    if (cwTimeEl) cwTimeEl.textContent = timeStr;
+    if (noteTimeEl) noteTimeEl.textContent = timeStr;
+    if (trayEl) trayEl.textContent = timeStr;
+    if (dateFullEl) {
+      const fmt = now.toLocaleDateString("pt-BR", { day: "numeric", month: "long", year: "numeric" });
+      dateFullEl.textContent = fmt;
     }
   }
   tickClock();
-  setInterval(tickClock, 15000);
+  setInterval(tickClock, 1000);
 
   /* ----------------------------------------------------------------------
-     6. Lab 2 — Real-ESRGAN 4x Before/After Comparator + Auto-Sweep
+     8. Lab 2 — Real-ESRGAN 4x Before/After Comparator + Auto-Sweep
      ---------------------------------------------------------------------- */
   const compareStage = document.getElementById("compareStage");
   const compareBeforeLayer = document.getElementById("compareBeforeLayer");
@@ -566,11 +1585,13 @@
   compareDivider?.addEventListener("keydown", (e) => {
     if (e.key === "ArrowLeft") {
       e.preventDefault();
+      e.stopPropagation();
       stopSweep();
       splitPct = Math.max(4, splitPct - 5);
       applyUpscaleView();
     } else if (e.key === "ArrowRight") {
       e.preventDefault();
+      e.stopPropagation();
       stopSweep();
       splitPct = Math.min(96, splitPct + 5);
       applyUpscaleView();
@@ -587,7 +1608,7 @@
   });
 
   /* ----------------------------------------------------------------------
-     7. Lab 3 — Monitors + Identify Flash + Per-Monitor Wallpaper Swap
+     9. Lab 3 — Monitors + Identify Flash + Per-Monitor Wallpaper Swap
      ---------------------------------------------------------------------- */
   const monState = {
     mode: "independent",
@@ -668,7 +1689,7 @@
   renderMonitors();
 
   /* ----------------------------------------------------------------------
-     8. Lab 4 — Interactive Local Security Vault Simulator
+     10. Lab 4 — Interactive Local Security Vault Simulator
      ---------------------------------------------------------------------- */
   const secTestPass = document.getElementById("secTestPass");
   const secMeterFill = document.getElementById("secMeterFill");
@@ -740,7 +1761,7 @@
   document.getElementById("secResetFailBtn")?.addEventListener("click", () => { failTries = 0; updateFailUI(); });
 
   /* ----------------------------------------------------------------------
-     9. Focused Legal & Documentation Modal Reader (Safe Escaped Markdown)
+     11. Focused Legal & Documentation Modal Reader (Safe Escaped Markdown)
      ---------------------------------------------------------------------- */
   const docModal = document.getElementById("docModal");
   const docsReader = document.getElementById("docsReader");
@@ -838,14 +1859,18 @@
       else if (lightbox && !lightbox.hidden) closeLightbox();
       else if (simTrayPopover && !simTrayPopover.hidden) simTrayPopover.hidden = true;
     } else if (e.key === "ArrowRight") {
+      if (document.activeElement === compareDivider) return;
+      stopAutoTour();
       renderTour(tourIndex + 1);
     } else if (e.key === "ArrowLeft") {
+      if (document.activeElement === compareDivider) return;
+      stopAutoTour();
       renderTour(tourIndex - 1);
     }
   });
 
   /* ----------------------------------------------------------------------
-     10. Clipboard Helpers
+     12. Clipboard Helper (Creator Profile)
      ---------------------------------------------------------------------- */
   async function copyText(text) {
     try {
@@ -869,23 +1894,5 @@
       copyFeedback.textContent = "Copiado";
       setTimeout(() => { copyFeedback.textContent = ""; }, 2000);
     }
-  });
-
-  const copyShaBtn = document.getElementById("copyShaBtn");
-  copyShaBtn?.addEventListener("click", async () => {
-    const sha = copyShaBtn.dataset.sha || "";
-    if (!sha) return;
-    await copyText(sha);
-    const prev = copyShaBtn.textContent;
-    copyShaBtn.textContent = "SHA-256 copiado";
-    setTimeout(() => { copyShaBtn.textContent = prev; }, 2000);
-  });
-
-  const copyCmdBtn = document.getElementById("copyCmdBtn");
-  copyCmdBtn?.addEventListener("click", async () => {
-    const txt = document.getElementById("installCmd")?.textContent || "";
-    await copyText(txt);
-    copyCmdBtn.textContent = "Copiado";
-    setTimeout(() => { copyCmdBtn.textContent = "Copiar"; }, 1800);
   });
 })();
